@@ -59,6 +59,22 @@ public sealed class AppointmentLifecycleService(
         return await RescheduleAsync(appointment, request.StartAt, request.ProfessionalId, cancellationToken);
     }
 
+    public async Task<AvailabilityResponse> GetRescheduleAvailabilityAsync(Guid id, DateOnly date, Guid? professionalId = null, CancellationToken cancellationToken = default)
+    {
+        if (date == default) throw new DomainException("Date is required.");
+
+        var appointment = await GetAppointmentAsync(id, cancellationToken);
+        await EnsureTenantAsync(appointment.BranchId, cancellationToken);
+        var selectedProfessionalId = professionalId ?? appointment.ProfessionalId;
+
+        return await availabilityService.GetAsync(
+            new AvailabilityQuery(appointment.BranchId, appointment.ServiceId, selectedProfessionalId, date),
+            appointment.Id,
+            appointment.DurationMinutes,
+            appointment.BufferMinutes,
+            cancellationToken);
+    }
+
     private async Task<AppointmentResponse> CancelAsync(Appointment appointment, CancellationToken cancellationToken)
     {
         appointment.Cancel();

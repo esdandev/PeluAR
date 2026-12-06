@@ -2,6 +2,7 @@ using PeluAR.Application.Appointments;
 using PeluAR.Application.Availability;
 using PeluAR.Application.Common;
 using PeluAR.Application.Tests.Common;
+using PeluAR.Domain;
 using PeluAR.Domain.Entities;
 using PeluAR.Domain.Enums;
 
@@ -122,6 +123,35 @@ public sealed class AppointmentLifecycleServiceTests
         Assert.Equal(graph.Professional.Id, history.PreviousProfessionalId);
         Assert.Equal(1, _unitOfWork.SaveCount);
         Assert.Equal(1, _unitOfWork.CommitCount);
+    }
+
+    [Fact]
+    public async Task GetRescheduleAvailabilityAsync_UsesAppointmentAndExcludesIt()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+        var second = AddProfessional(graph.Branch, "Beto", "22222222");
+        var availability = new FakeAvailabilityService(_newStart);
+        var date = DateOnly.FromDateTime(_start.UtcDateTime);
+
+        var response = await CreateService(availability).GetRescheduleAvailabilityAsync(appointment.Id, date, second.Professional.Id);
+
+        Assert.Equal(_newStart, Assert.Single(response.StartTimes));
+        Assert.Equal(date, response.Date);
+        Assert.Equal(second.Professional.Id, response.ProfessionalId);
+        Assert.Equal(appointment.Id, availability.LastExcludedAppointmentId);
+        Assert.Equal(30, availability.LastDurationMinutes);
+        Assert.Equal(5, availability.LastBufferMinutes);
+    }
+
+    [Fact]
+    public async Task GetRescheduleAvailabilityAsync_WithoutDate_ThrowsDomain()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+
+        await Assert.ThrowsAsync<DomainException>(() =>
+            CreateService(new FakeAvailabilityService()).GetRescheduleAvailabilityAsync(appointment.Id, default));
     }
 
     [Fact]
