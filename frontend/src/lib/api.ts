@@ -1,6 +1,8 @@
 import { clearAuthToken, getAuthToken, UNAUTHORIZED_EVENT } from './auth-token';
 
-const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:5186').replace(/\/$/, '');
+const API_URL = (
+  import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? '' : 'http://localhost:5186')
+).replace(/\/$/, '');
 
 interface ProblemDetails {
   title?: string;

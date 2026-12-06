@@ -36,6 +36,32 @@ VITE_API_URL=http://localhost:5186
 
 Abrir `http://localhost:5173`.
 
+## Probar desde el celular
+
+El celular y la PC tienen que estar en la misma red.
+
+```bash
+npm run dev:lan
+```
+
+Eso expone Vite en `0.0.0.0`. Buscá la IP local de la PC con `ipconfig`
+(por ejemplo `192.168.1.3`) y abrí desde el celular:
+
+```text
+http://192.168.1.3:5173/login
+```
+
+El frontend usa rutas relativas `/api` en desarrollo y Vite las redirige a
+`http://127.0.0.1:5186`; no hace falta exponer la API ni tocar CORS.
+
+Si no carga:
+
+- Permitir **Node.js JavaScript Runtime** en el Firewall de Windows para redes
+  privadas y públicas.
+- Verificar que el router no tenga aislamiento de clientes (AP isolation).
+- Como alternativa, si la PC y el celular tienen Tailscale, usar la IP de
+  Tailscale que muestra Vite al iniciar.
+
 ## Scripts
 
 | Script | Qué hace |
