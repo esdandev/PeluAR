@@ -49,7 +49,7 @@ export async function apiFetch<T>(path: string, options: ApiRequestOptions = {})
     throw new ApiError('No se pudo conectar con el servidor.', 0);
   }
 
-  if (response.status === 401 && token) {
+  if (response.status === 401 && token && auth) {
     clearAuthToken();
     window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
   }
