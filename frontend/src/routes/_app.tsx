@@ -1,5 +1,6 @@
-import { createFileRoute, Outlet, redirect, useNavigate } from '@tanstack/react-router';
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
+import { DashboardShell } from '../components/layout';
 import { getStoredSession, useAuth } from '../features/auth';
 
 export const Route = createFileRoute('/_app')({
@@ -18,5 +19,5 @@ function ProtectedLayout() {
   }, [session, navigate]);
 
   if (!session) return null;
-  return <Outlet />;
+  return <DashboardShell />;
 }
