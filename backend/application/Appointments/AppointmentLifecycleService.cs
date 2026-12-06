@@ -59,12 +59,30 @@ public sealed class AppointmentLifecycleService(
         return await RescheduleAsync(appointment, request.StartAt, request.ProfessionalId, cancellationToken);
     }
 
+    public async Task<AppointmentResponse> GetByClientAsync(Guid id, string phone, CancellationToken cancellationToken = default)
+    {
+        var appointment = await GetAppointmentAsync(id, cancellationToken);
+        await EnsureClientPhoneAsync(appointment, phone, cancellationToken);
+        return await MapAsync(appointment, cancellationToken);
+    }
+
     public async Task<AvailabilityResponse> GetRescheduleAvailabilityAsync(Guid id, DateOnly date, Guid? professionalId = null, CancellationToken cancellationToken = default)
     {
-        if (date == default) throw new DomainException("Date is required.");
-
         var appointment = await GetAppointmentAsync(id, cancellationToken);
         await EnsureTenantAsync(appointment.BranchId, cancellationToken);
+        return await GetRescheduleAvailabilityCoreAsync(appointment, date, professionalId, cancellationToken);
+    }
+
+    public async Task<AvailabilityResponse> GetClientRescheduleAvailabilityAsync(Guid id, string phone, DateOnly date, Guid? professionalId = null, CancellationToken cancellationToken = default)
+    {
+        var appointment = await GetAppointmentAsync(id, cancellationToken);
+        await EnsureClientPhoneAsync(appointment, phone, cancellationToken);
+        return await GetRescheduleAvailabilityCoreAsync(appointment, date, professionalId, cancellationToken);
+    }
+
+    private async Task<AvailabilityResponse> GetRescheduleAvailabilityCoreAsync(Appointment appointment, DateOnly date, Guid? professionalId, CancellationToken cancellationToken)
+    {
+        if (date == default) throw new DomainException("Date is required.");
         var selectedProfessionalId = professionalId ?? appointment.ProfessionalId;
 
         return await availabilityService.GetAsync(

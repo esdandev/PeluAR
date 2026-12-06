@@ -20,6 +20,7 @@ using PeluAR.Application.Clients;
 using PeluAR.Application.Common;
 using PeluAR.Application.Notifications;
 using PeluAR.Application.Professionals;
+using PeluAR.Application.PublicCatalog;
 using PeluAR.Application.Schedules;
 using PeluAR.Application.Services;
 using PeluAR.Application.TimeOffs;
@@ -138,6 +139,7 @@ builder.Services.AddSingleton(new WhatsAppOptions { Enabled = builder.Configurat
 builder.Services.AddSingleton<IWhatsAppSender, LoggingWhatsAppSender>();
 builder.Services.AddScoped<IWhatsAppReminderService, WhatsAppReminderService>();
 builder.Services.AddScoped<IClientService, ClientService>();
+builder.Services.AddScoped<IPublicCatalogService, PublicCatalogService>();
 builder.Services.AddSingleton<IPasswordHasher<AdminUser>, PasswordHasher<AdminUser>>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<ICurrentTenant, HttpCurrentTenant>();

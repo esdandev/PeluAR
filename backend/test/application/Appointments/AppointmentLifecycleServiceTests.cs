@@ -155,6 +155,46 @@ public sealed class AppointmentLifecycleServiceTests
     }
 
     [Fact]
+    public async Task GetByClientAsync_WithPhone_ReturnsAppointment()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+
+        var response = await CreateService(new FakeAvailabilityService()).GetByClientAsync(appointment.Id, "12345678");
+
+        Assert.Equal(appointment.Id, response.Id);
+        Assert.Equal("Juan Perez", response.ClientName);
+        Assert.Equal("confirmed", response.Status);
+    }
+
+    [Fact]
+    public async Task GetByClientAsync_WithWrongPhone_ThrowsUnauthorized()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            CreateService(new FakeAvailabilityService()).GetByClientAsync(appointment.Id, "87654321"));
+    }
+
+    [Fact]
+    public async Task GetClientRescheduleAvailabilityAsync_ValidatesPhoneAndExcludesAppointment()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+        var availability = new FakeAvailabilityService(_newStart);
+        var date = DateOnly.FromDateTime(_start.UtcDateTime);
+
+        var response = await CreateService(availability)
+            .GetClientRescheduleAvailabilityAsync(appointment.Id, "12345678", date);
+
+        Assert.Equal(_newStart, Assert.Single(response.StartTimes));
+        Assert.Equal(appointment.Id, availability.LastExcludedAppointmentId);
+        Assert.Equal(30, availability.LastDurationMinutes);
+        Assert.Equal(5, availability.LastBufferMinutes);
+    }
+
+    [Fact]
     public async Task RescheduleByClientAsync_WhenWindowIsClosed_ThrowsConflict()
     {
         var graph = CreateGraph();
