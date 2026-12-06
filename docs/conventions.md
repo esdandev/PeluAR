@@ -8,6 +8,7 @@ Documento canónico de reglas del proyecto. Si una regla cambia, se actualiza ac
 - ORM: Entity Framework Core con proveedor Npgsql.
 - Base de datos: PostgreSQL.
 - Frontend: React + TypeScript + Node.js.
+- Routing: TanStack Router con rutas file-based en `src/routes`.
 - Prisma queda descartado: no es compatible con .NET.
 - No cambiar el stack ni agregar dependencias sin justificarlo.
 
@@ -55,7 +56,7 @@ crosscutting es transversal
 - Páginas generales en `src/app/pages`; una página compone y conecta rutas, sin lógica de negocio.
 - Componentes específicos de un dominio se quedan dentro de su feature, aunque sean grandes.
 - Componentes funcionales y TypeScript; evitar `any`.
-- Navegación con React Router; las rutas se declaran en `src/app` y apuntan a los componentes de `pages`.
+- Navegación con TanStack Router en modo file-based: cada ruta es un archivo en `src/routes` (`__root.tsx` para el layout raíz) y apunta a los componentes de `pages`. `src/routeTree.gen.ts` se genera con Vite y no se edita a mano.
 - Formularios con React Hook Form; sin estado manual de campos ni errores.
 - Estilos con Tailwind CSS: utility classes en los componentes. Los tokens de diseño (colores, tipografía, espaciado) viven en el tema de Tailwind; sin CSS suelto salvo estilos globales.
 - Mobile first: todo se diseña y valida primero en viewport de celular (~390px); desktop es mejora progresiva.
@@ -118,5 +119,5 @@ crosscutting es transversal
 - Compila y los tests del área pasan.
 - Verificado por un subagente distinto al que implementó.
 - Respeta capas y reglas de importación.
-- Sin secretos ni archivos generados en el diff.
+- Sin secretos ni archivos generados en el diff (excepto `src/routeTree.gen.ts`, que se versiona).
 - Documentación actualizada si cambió una convención.

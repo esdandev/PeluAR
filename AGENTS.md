@@ -12,6 +12,7 @@ Todo cambio debe considerar ambos flujos cuando corresponda.
 
 - Backend: C# / ASP.NET Core (API REST).
 - Frontend: React + Node.js.
+- Routing: TanStack Router (file-based).
 - Base de datos: PostgreSQL (EF Core con proveedor Npgsql).
 - ORM: Entity Framework Core. Prisma no es compatible con .NET: no usarlo.
 
@@ -33,6 +34,7 @@ frontend/
 ├── src/features/        Screaming Architecture: un módulo por dominio
 ├── src/components/ui/   Componentes compartidos (Atomic Design como criterio)
 ├── src/components/layout/ Estructura de pantalla: shell, header, sidebar
+├── src/routes/          Rutas file-based de TanStack Router
 ├── src/app/             Router, providers y páginas generales
 └── src/lib/             Cliente HTTP y utilidades
 docs/               Documentación
@@ -63,7 +65,7 @@ Documento canónico: [docs/conventions.md](docs/conventions.md). Resumen operati
 - Errores de API con `ProblemDetails` y códigos HTTP correctos.
 - Frontend: componentes funcionales, TypeScript, sin llamadas HTTP fuera de la capa de servicios.
 - Skeletons al cargar datos en pantallas que consumen la API; sin spinners genéricos.
-- React Router para las rutas (en `src/app`) y React Hook Form para todos los formularios.
+- TanStack Router con rutas file-based en `src/routes` (`@tanstack/router-plugin` genera `src/routeTree.gen.ts`, que no se edita a mano) y React Hook Form para todos los formularios.
 - Tailwind CSS para estilos, con los tokens de diseño en el tema; sin CSS suelto salvo estilos globales.
 - Mobile first: diseño y validación en viewport de celular (~390px); toda prueba visual se muestra en DevTools con tamaño de celular.
 - Screaming Architecture: cada dominio en `src/features/<feature>/` (con sus `components`, `hooks`, `services` internos). No crear carpetas globales por tipo.

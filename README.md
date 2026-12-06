@@ -16,7 +16,7 @@ El proyecto combina dos caras del mismo negocio:
 | Base de datos | PostgreSQL |
 | ORM | Entity Framework Core (Npgsql) |
 | Estilos | Tailwind CSS |
-| Routing | React Router |
+| Routing | TanStack Router |
 | Formularios | React Hook Form |
 
 ## Estructura esperada
@@ -44,6 +44,7 @@ PeluAR/
 │   │   ├── components/
 │   │   │   ├── ui/     # Componentes compartidos (Atomic Design como criterio)
 │   │   │   └── layout/ # Shell, header, sidebar
+│   │   ├── routes/     # Rutas file-based (TanStack Router)
 │   │   ├── app/        # Router, providers y páginas generales
 │   │   └── lib/        # Cliente HTTP y utilidades
 │   └── ...
@@ -71,4 +72,4 @@ npm run dev
 
 ## Estado
 
-En desarrollo. Frontend base creado (React, React Router y Tailwind CSS); backend pendiente. Ver [docs/conventions.md](docs/conventions.md) para las convenciones de trabajo.
+En desarrollo. Frontend base creado (React, TanStack Router y Tailwind CSS); backend pendiente. Ver [docs/conventions.md](docs/conventions.md) para las convenciones de trabajo.
