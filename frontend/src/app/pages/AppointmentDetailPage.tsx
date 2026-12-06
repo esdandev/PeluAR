@@ -155,6 +155,14 @@ export function AppointmentDetailPage({ appointmentId }: AppointmentDetailPagePr
               <Icon name="phone" size={13} />
               {appointment.clientPhone}
             </p>
+            <Link
+              to="/clients/$clientId"
+              params={{ clientId: appointment.clientId }}
+              className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-brand transition-colors hover:text-brand-dark"
+            >
+              Ver ficha
+              <Icon name="chevron-right" size={12} />
+            </Link>
           </DetailBlock>
 
           <DetailBlock icon="scissors" label="Servicio">

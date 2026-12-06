@@ -1,2 +1,2 @@
-export { searchClients } from './clients-service';
-export type { ClientSummary } from './types';
+export { getClient, searchClients, updateClient } from './clients-service';
+export type { ClientDetail, ClientSummary, UpdateClientRequest } from './types';
