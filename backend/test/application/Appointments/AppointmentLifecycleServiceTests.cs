@@ -195,6 +195,30 @@ public sealed class AppointmentLifecycleServiceTests
     }
 
     [Fact]
+    public async Task GetRescheduleAvailabilityAsync_FiltersSlotsThatOverlapAnotherClientAppointment()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+        var second = new Appointment(
+            graph.Branch.Id,
+            graph.Client.Id,
+            graph.Service.Id,
+            graph.Professional.Id,
+            _newStart,
+            30,
+            1500m,
+            AppointmentStatus.Confirmed,
+            bufferMinutes: 5);
+        _appointments.Items.Add(second);
+        var availability = new FakeAvailabilityService(_newStart);
+        var date = DateOnly.FromDateTime(_newStart.UtcDateTime);
+
+        var response = await CreateService(availability).GetRescheduleAvailabilityAsync(appointment.Id, date);
+
+        Assert.Empty(response.StartTimes);
+    }
+
+    [Fact]
     public async Task RescheduleByClientAsync_WhenWindowIsClosed_ThrowsConflict()
     {
         var graph = CreateGraph();

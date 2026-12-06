@@ -85,12 +85,25 @@ public sealed class AppointmentLifecycleService(
         if (date == default) throw new DomainException("Date is required.");
         var selectedProfessionalId = professionalId ?? appointment.ProfessionalId;
 
-        return await availabilityService.GetAsync(
+        var availability = await availabilityService.GetAsync(
             new AvailabilityQuery(appointment.BranchId, appointment.ServiceId, selectedProfessionalId, date),
             appointment.Id,
             appointment.DurationMinutes,
             appointment.BufferMinutes,
             cancellationToken);
+
+        var clientAppointments = await appointments.ListAsync(
+            x => x.ClientId == appointment.ClientId
+                && x.Id != appointment.Id
+                && x.Status != AppointmentStatus.Cancelled
+                && x.Status != AppointmentStatus.NoShow,
+            cancellationToken);
+
+        var starts = availability.StartTimes
+            .Where(start => !clientAppointments.Any(x => x.StartAt < start.AddMinutes(appointment.DurationMinutes) && start < x.EndAt))
+            .ToList();
+
+        return availability with { StartTimes = starts };
     }
 
     private async Task<AppointmentResponse> CancelAsync(Appointment appointment, CancellationToken cancellationToken)

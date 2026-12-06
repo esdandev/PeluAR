@@ -16,7 +16,7 @@ import {
 } from '../../components/ui';
 import { createAppointment, useBranches } from '../../features/appointments';
 import { getAvailability } from '../../features/availability';
-import { searchClients, type ClientSummary } from '../../features/clients';
+import { searchClients, getClient, type ClientDetail, type ClientSummary } from '../../features/clients';
 import { listProfessionals } from '../../features/professionals';
 import { listServices } from '../../features/services';
 import { formatCurrency, formatLongDate, formatTime, toSalonDateInput } from '../../lib/dates';
@@ -123,7 +123,23 @@ export function NewAppointmentPage() {
     availability.data.date === date
       ? availability.data
       : null;
-  const slots = currentAvailability?.startTimes ?? [];
+
+  const clientDetail = useAsyncData(
+    () => (selectedClient ? getClient(selectedClient.id) : Promise.resolve(null)),
+    [selectedClient?.id],
+    null as ClientDetail | null,
+  );
+  const clientBusy = (clientDetail.data?.history ?? []).filter(
+    (appointment) =>
+      appointment.status === 'scheduled' || appointment.status === 'confirmed' || appointment.status === 'attended',
+  );
+  const slots = (currentAvailability?.startTimes ?? []).filter((slot) => {
+    const start = new Date(slot).getTime();
+    const end = start + (selectedService?.durationMinutes ?? 0) * 60_000;
+    return !clientBusy.some(
+      (appointment) => new Date(appointment.startAt).getTime() < end && start < new Date(appointment.endAt).getTime(),
+    );
+  });
 
   function changeClientMode(mode: ClientMode) {
     setValue('clientMode', mode);
@@ -307,7 +323,7 @@ export function NewAppointmentPage() {
               <Alert tone="error" title="No pudimos cargar la disponibilidad">
                 {availability.error}
               </Alert>
-            ) : availability.loading || !currentAvailability ? (
+            ) : availability.loading || !currentAvailability || (selectedClient && clientDetail.loading) ? (
               <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                 {Array.from({ length: 8 }).map((_, index) => (
                   <Skeleton key={index} className="h-9 w-full rounded-full" />
