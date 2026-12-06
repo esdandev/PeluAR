@@ -2,6 +2,7 @@ import type { HTMLAttributes } from 'react';
 import { cn } from './cn';
 
 type BadgeTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger';
+export type { BadgeTone };
 type BadgeSize = 'sm' | 'md';
 
 interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {

@@ -1,5 +1,5 @@
 export { Alert } from './Alert';
-export { Badge } from './Badge';
+export { Badge, type BadgeTone } from './Badge';
 export { Button, buttonClassName } from './Button';
 export { Card, CardLabel } from './Card';
 export { EmptyState } from './EmptyState';
