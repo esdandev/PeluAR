@@ -16,6 +16,7 @@ import { Route as ReservarRouteImport } from './routes/reservar'
 import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppSchedulesRouteImport } from './routes/_app/schedules'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as MiTurnoIndexRouteImport } from './routes/mi-turno/index'
 import { Route as MiTurnoAppointmentIdRouteImport } from './routes/mi-turno/$appointmentId'
 import { Route as AppAppointmentsAppointmentIdRouteImport } from './routes/_app/appointments/$appointmentId'
@@ -57,6 +58,11 @@ const AppSchedulesRoute = AppSchedulesRouteImport.update({
   path: '/schedules',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
 const MiTurnoIndexRoute = MiTurnoIndexRouteImport.update({
   id: '/mi-turno/',
   path: '/mi-turno/',
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/catalog': typeof AppCatalogRoute
   '/dashboard': typeof AppDashboardRoute
   '/schedules': typeof AppSchedulesRoute
+  '/settings': typeof AppSettingsRoute
   '/mi-turno/$appointmentId': typeof MiTurnoAppointmentIdRoute
   '/mi-turno/': typeof MiTurnoIndexRoute
   '/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/catalog': typeof AppCatalogRoute
   '/dashboard': typeof AppDashboardRoute
   '/schedules': typeof AppSchedulesRoute
+  '/settings': typeof AppSettingsRoute
   '/mi-turno/$appointmentId': typeof MiTurnoAppointmentIdRoute
   '/mi-turno': typeof MiTurnoIndexRoute
   '/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/_app/catalog': typeof AppCatalogRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/schedules': typeof AppSchedulesRoute
+  '/_app/settings': typeof AppSettingsRoute
   '/mi-turno/$appointmentId': typeof MiTurnoAppointmentIdRoute
   '/mi-turno/': typeof MiTurnoIndexRoute
   '/_app/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
@@ -142,6 +151,7 @@ export interface FileRouteTypes {
     | '/catalog'
     | '/dashboard'
     | '/schedules'
+    | '/settings'
     | '/mi-turno/$appointmentId'
     | '/mi-turno/'
     | '/appointments/$appointmentId'
@@ -156,6 +166,7 @@ export interface FileRouteTypes {
     | '/catalog'
     | '/dashboard'
     | '/schedules'
+    | '/settings'
     | '/mi-turno/$appointmentId'
     | '/mi-turno'
     | '/appointments/$appointmentId'
@@ -171,6 +182,7 @@ export interface FileRouteTypes {
     | '/_app/catalog'
     | '/_app/dashboard'
     | '/_app/schedules'
+    | '/_app/settings'
     | '/mi-turno/$appointmentId'
     | '/mi-turno/'
     | '/_app/appointments/$appointmentId'
@@ -239,6 +251,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppSchedulesRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/mi-turno/': {
       id: '/mi-turno/'
       path: '/mi-turno'
@@ -288,6 +307,7 @@ interface AppRouteChildren {
   AppCatalogRoute: typeof AppCatalogRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppSchedulesRoute: typeof AppSchedulesRoute
+  AppSettingsRoute: typeof AppSettingsRoute
   AppAppointmentsAppointmentIdRoute: typeof AppAppointmentsAppointmentIdRoute
   AppAppointmentsNewRoute: typeof AppAppointmentsNewRoute
   AppClientsClientIdRoute: typeof AppClientsClientIdRoute
@@ -298,6 +318,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCatalogRoute: AppCatalogRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppSchedulesRoute: AppSchedulesRoute,
+  AppSettingsRoute: AppSettingsRoute,
   AppAppointmentsAppointmentIdRoute: AppAppointmentsAppointmentIdRoute,
   AppAppointmentsNewRoute: AppAppointmentsNewRoute,
   AppClientsClientIdRoute: AppClientsClientIdRoute,
