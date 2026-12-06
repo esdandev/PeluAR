@@ -1,0 +1,130 @@
+import { useEffect } from 'react';
+import { useForm } from 'react-hook-form';
+import { Link, useNavigate } from '@tanstack/react-router';
+import { useAuth, type LoginRequest } from '../../features/auth';
+import { Alert, Button, Field, Icon, Input, Logo } from '../../components/ui';
+
+export function LoginPage() {
+  const { login, session } = useAuth();
+  const navigate = useNavigate();
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginRequest>({
+    defaultValues: { email: '', password: '' },
+  });
+
+  useEffect(() => {
+    if (session) void navigate({ to: '/dashboard' });
+  }, [session, navigate]);
+
+  const onSubmit = handleSubmit(async (values) => {
+    try {
+      await login(values);
+      await navigate({ to: '/dashboard' });
+    } catch (error) {
+      setError('root', {
+        message: error instanceof Error ? error.message : 'No se pudo iniciar sesión.',
+      });
+    }
+  });
+
+  return (
+    <div className="grid min-h-dvh bg-canvas lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="relative hidden overflow-hidden bg-ink px-10 py-12 text-white lg:flex lg:flex-col">
+        <div className="relative z-10 flex items-center justify-between">
+          <span className="font-display text-2xl tracking-tight">
+            Pelu<span className="text-brand-soft">AR</span>
+          </span>
+          <span className="rounded-full border border-white/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
+            Panel del salón
+          </span>
+        </div>
+
+        <div className="relative z-10 my-auto max-w-lg">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-soft/80">Todo en un lugar</p>
+          <h1 className="mt-4 font-display text-5xl leading-[1.05] tracking-tight text-balance">
+            La agenda del salón, sin vueltas.
+          </h1>
+          <p className="mt-6 max-w-md text-base leading-relaxed text-white/60">
+            Turnos, clientes y equipo en una vista clara para que el día empiece ordenado.
+          </p>
+          <div className="mt-10 flex items-center gap-3 text-sm text-white/50">
+            <span className="flex size-8 items-center justify-center rounded-full border border-white/15">
+              <Icon name="scissors" size={15} />
+            </span>
+            Hecho para la vida real de una peluquería.
+          </div>
+        </div>
+
+        <p className="relative z-10 text-xs text-white/35">PeluAR · Gestión y reservas</p>
+
+        <div className="pointer-events-none absolute -right-24 top-24 size-80 rounded-full border border-white/10" />
+        <div className="pointer-events-none absolute -right-8 top-40 size-52 rounded-full bg-brand/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-24 -left-20 size-80 rounded-full border border-white/10" />
+      </section>
+
+      <section className="flex min-h-dvh flex-col px-5 py-6 sm:px-8">
+        <div className="flex items-center justify-between">
+          <Logo />
+          <Link to="/" className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted transition-colors hover:text-ink">
+            <Icon name="chevron-left" size={14} />
+            Volver
+          </Link>
+        </div>
+
+        <div className="my-auto w-full max-w-sm self-center py-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-brand">Acceso del salón</p>
+          <h2 className="mt-2 font-display text-3xl tracking-tight text-ink">Ingresá al panel</h2>
+          <p className="mt-2 text-sm leading-relaxed text-muted">Usá la cuenta de administración del salón.</p>
+
+          <form className="mt-8 space-y-5" onSubmit={onSubmit} noValidate>
+            {errors.root?.message && (
+              <Alert tone="error" title="No pudimos ingresar">
+                {errors.root.message}
+              </Alert>
+            )}
+
+            <Field label="Email" htmlFor="email" error={errors.email?.message} required>
+              <Input
+                id="email"
+                type="email"
+                autoComplete="email"
+                placeholder="admin@peluar.local"
+                invalid={Boolean(errors.email)}
+                {...register('email', {
+                  required: 'Ingresá tu email.',
+                  pattern: { value: /^\S+@\S+\.\S+$/, message: 'El email no es válido.' },
+                })}
+              />
+            </Field>
+
+            <Field label="Contraseña" htmlFor="password" error={errors.password?.message} required>
+              <Input
+                id="password"
+                type="password"
+                autoComplete="current-password"
+                placeholder="Tu contraseña"
+                invalid={Boolean(errors.password)}
+                {...register('password', { required: 'Ingresá tu contraseña.' })}
+              />
+            </Field>
+
+            <Button type="submit" size="md" fullWidth loading={isSubmitting}>
+              Ingresar
+              <Icon name="arrow-right" size={16} />
+            </Button>
+          </form>
+
+          <p className="mt-8 text-center text-xs leading-relaxed text-muted">
+            Acceso exclusivo para el personal del salón.
+          </p>
+        </div>
+
+        <p className="text-center text-[11px] text-muted/70">PeluAR · Gestión para peluquerías</p>
+      </section>
+    </div>
+  );
+}

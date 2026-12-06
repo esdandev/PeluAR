@@ -1,13 +1,10 @@
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { LoginPage } from '../app/pages/LoginPage';
+import { getStoredSession } from '../features/auth';
 
 export const Route = createFileRoute('/login')({
+  beforeLoad: () => {
+    if (getStoredSession()) throw redirect({ to: '/dashboard' });
+  },
   component: LoginPage,
 });
-
-function LoginPage() {
-  return (
-    <main className="flex min-h-dvh items-center justify-center px-6">
-      <p className="text-sm text-muted">Ingreso del salón</p>
-    </main>
-  );
-}
