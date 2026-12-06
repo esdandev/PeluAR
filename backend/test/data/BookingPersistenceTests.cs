@@ -114,6 +114,71 @@ public sealed class BookingPersistenceTests
         Assert.Equal(2, await context.Appointments.CountAsync());
     }
 
+    [Fact]
+    public async Task RescheduleByAdminAsync_PersistsHistory()
+    {
+        await using var connection = new SqliteConnection("DataSource=:memory:");
+        await connection.OpenAsync();
+        var options = new DbContextOptionsBuilder<PeluARDbContext>()
+            .UseSqlite(connection)
+            .UseSnakeCaseNamingConvention()
+            .Options;
+        await using var context = new PeluARDbContext(options);
+        await context.Database.EnsureCreatedAsync();
+
+        var tenant = new Tenant("PeluAR");
+        var branch = new Branch(tenant.Id, "Centro");
+        var service = new Service(branch.Id, "Corte", 30, 5, 1500m);
+        var professional = new Professional(branch.Id, "Ana");
+        professional.SetServices([service]);
+        var client = new Client(tenant.Id, "Juan Perez", "12345678");
+        var start = new DateTimeOffset(2026, 12, 14, 12, 0, 0, TimeSpan.Zero);
+        var newStart = new DateTimeOffset(2026, 12, 14, 13, 0, 0, TimeSpan.Zero);
+        var appointment = new Appointment(branch.Id, client.Id, service.Id, professional.Id, start, 30, 1500m, AppointmentStatus.Confirmed, bufferMinutes: 5);
+        var schedules = new[]
+        {
+            new Schedule(branch.Id, null, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(18, 0)),
+            new Schedule(branch.Id, professional.Id, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(18, 0))
+        };
+        context.AddRange(tenant, branch, service, professional, client, appointment);
+        context.AddRange(schedules);
+        await context.SaveChangesAsync();
+        context.ChangeTracker.Clear();
+
+        var timeProvider = new FixedTimeProvider(new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero));
+        var availability = new AvailabilityService(
+            new EfRepository<Branch>(context),
+            new EfRepository<Service>(context),
+            new EfRepository<Professional>(context),
+            new EfRepository<Schedule>(context),
+            new EfRepository<TimeOff>(context),
+            new EfRepository<Appointment>(context),
+            timeProvider);
+        var lifecycle = new AppointmentLifecycleService(
+            new EfRepository<Appointment>(context),
+            new EfRepository<Client>(context),
+            new EfRepository<Service>(context),
+            new EfRepository<Professional>(context),
+            new EfRepository<Branch>(context),
+            new EfUnitOfWork(context),
+            availability,
+            new FixedTenant(tenant.Id),
+            timeProvider);
+
+        var response = await lifecycle.RescheduleByAdminAsync(appointment.Id, new AdminRescheduleAppointmentRequest(newStart, null));
+
+        context.ChangeTracker.Clear();
+        var loaded = await context.Appointments.Include(x => x.History).SingleAsync();
+        var history = Assert.Single(loaded.History);
+
+        Assert.Equal("confirmed", response.Status);
+        Assert.Equal(newStart, loaded.StartAt);
+        Assert.Equal(start, history.PreviousStartAt);
+        Assert.Equal(start.AddMinutes(30), history.PreviousEndAt);
+        Assert.Equal(professional.Id, history.PreviousProfessionalId);
+        Assert.Equal(1, await context.AppointmentHistories.CountAsync());
+    }
+
     private sealed class FixedTenant(Guid tenantId) : ICurrentTenant
     {
         public Guid TenantId { get; } = tenantId;

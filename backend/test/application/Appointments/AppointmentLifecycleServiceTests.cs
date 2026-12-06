@@ -2,6 +2,7 @@ using PeluAR.Application.Appointments;
 using PeluAR.Application.Availability;
 using PeluAR.Application.Common;
 using PeluAR.Application.Tests.Common;
+using PeluAR.Domain;
 using PeluAR.Domain.Entities;
 using PeluAR.Domain.Enums;
 
@@ -122,6 +123,99 @@ public sealed class AppointmentLifecycleServiceTests
         Assert.Equal(graph.Professional.Id, history.PreviousProfessionalId);
         Assert.Equal(1, _unitOfWork.SaveCount);
         Assert.Equal(1, _unitOfWork.CommitCount);
+    }
+
+    [Fact]
+    public async Task GetRescheduleAvailabilityAsync_UsesAppointmentAndExcludesIt()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+        var second = AddProfessional(graph.Branch, "Beto", "22222222");
+        var availability = new FakeAvailabilityService(_newStart);
+        var date = DateOnly.FromDateTime(_start.UtcDateTime);
+
+        var response = await CreateService(availability).GetRescheduleAvailabilityAsync(appointment.Id, date, second.Professional.Id);
+
+        Assert.Equal(_newStart, Assert.Single(response.StartTimes));
+        Assert.Equal(date, response.Date);
+        Assert.Equal(second.Professional.Id, response.ProfessionalId);
+        Assert.Equal(appointment.Id, availability.LastExcludedAppointmentId);
+        Assert.Equal(30, availability.LastDurationMinutes);
+        Assert.Equal(5, availability.LastBufferMinutes);
+    }
+
+    [Fact]
+    public async Task GetRescheduleAvailabilityAsync_WithoutDate_ThrowsDomain()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+
+        await Assert.ThrowsAsync<DomainException>(() =>
+            CreateService(new FakeAvailabilityService()).GetRescheduleAvailabilityAsync(appointment.Id, default));
+    }
+
+    [Fact]
+    public async Task GetByClientAsync_WithPhone_ReturnsAppointment()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+
+        var response = await CreateService(new FakeAvailabilityService()).GetByClientAsync(appointment.Id, "12345678");
+
+        Assert.Equal(appointment.Id, response.Id);
+        Assert.Equal("Juan Perez", response.ClientName);
+        Assert.Equal("confirmed", response.Status);
+    }
+
+    [Fact]
+    public async Task GetByClientAsync_WithWrongPhone_ThrowsUnauthorized()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() =>
+            CreateService(new FakeAvailabilityService()).GetByClientAsync(appointment.Id, "87654321"));
+    }
+
+    [Fact]
+    public async Task GetClientRescheduleAvailabilityAsync_ValidatesPhoneAndExcludesAppointment()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+        var availability = new FakeAvailabilityService(_newStart);
+        var date = DateOnly.FromDateTime(_start.UtcDateTime);
+
+        var response = await CreateService(availability)
+            .GetClientRescheduleAvailabilityAsync(appointment.Id, "12345678", date);
+
+        Assert.Equal(_newStart, Assert.Single(response.StartTimes));
+        Assert.Equal(appointment.Id, availability.LastExcludedAppointmentId);
+        Assert.Equal(30, availability.LastDurationMinutes);
+        Assert.Equal(5, availability.LastBufferMinutes);
+    }
+
+    [Fact]
+    public async Task GetRescheduleAvailabilityAsync_FiltersSlotsThatOverlapAnotherClientAppointment()
+    {
+        var graph = CreateGraph();
+        var appointment = AddAppointment(graph, _start);
+        var second = new Appointment(
+            graph.Branch.Id,
+            graph.Client.Id,
+            graph.Service.Id,
+            graph.Professional.Id,
+            _newStart,
+            30,
+            1500m,
+            AppointmentStatus.Confirmed,
+            bufferMinutes: 5);
+        _appointments.Items.Add(second);
+        var availability = new FakeAvailabilityService(_newStart);
+        var date = DateOnly.FromDateTime(_newStart.UtcDateTime);
+
+        var response = await CreateService(availability).GetRescheduleAvailabilityAsync(appointment.Id, date);
+
+        Assert.Empty(response.StartTimes);
     }
 
     [Fact]

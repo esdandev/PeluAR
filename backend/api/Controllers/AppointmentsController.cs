@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using PeluAR.Application.Appointments;
+using PeluAR.Application.Availability;
 
 namespace PeluAR.Api.Controllers;
 
@@ -43,5 +44,11 @@ public sealed class AppointmentsController(IAppointmentBookingService bookingSer
     public async Task<ActionResult<AppointmentResponse>> Reschedule(Guid id, AdminRescheduleAppointmentRequest request, CancellationToken cancellationToken)
     {
         return Ok(await lifecycleService.RescheduleByAdminAsync(id, request, cancellationToken));
+    }
+
+    [HttpGet("{id:guid}/availability")]
+    public async Task<ActionResult<AvailabilityResponse>> GetRescheduleAvailability(Guid id, [FromQuery] DateOnly date, [FromQuery] Guid? professionalId, CancellationToken cancellationToken)
+    {
+        return Ok(await lifecycleService.GetRescheduleAvailabilityAsync(id, date, professionalId, cancellationToken));
     }
 }

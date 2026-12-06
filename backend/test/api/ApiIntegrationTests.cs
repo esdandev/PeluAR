@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using PeluAR.Api.Tests.Infrastructure;
 using PeluAR.Application.Appointments;
 using PeluAR.Application.Availability;
+using PeluAR.Application.PublicCatalog;
 
 namespace PeluAR.Api.Tests;
 
@@ -34,6 +35,22 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiFixture>
     }
 
     [Fact]
+    public async Task PublicCatalog_IsAnonymousAndReturnsSalonCatalog()
+    {
+        using var client = _fixture.Factory.CreateClient();
+
+        var response = await client.GetAsync("/api/public/catalog");
+
+        response.EnsureSuccessStatusCode();
+        var catalog = await response.Content.ReadFromJsonAsync<PublicCatalogResponse>();
+        Assert.NotNull(catalog);
+        Assert.Contains(catalog.Branches, x => x.Id == _fixture.BranchId);
+        Assert.Contains(catalog.Services, x => x.Id == _fixture.ServiceId);
+        Assert.Contains(catalog.Professionals, x => x.Id == _fixture.ProfessionalId);
+        Assert.DoesNotContain(catalog.Branches, x => x.Id == _fixture.ForeignBranchId);
+    }
+
+    [Fact]
     public async Task BookingFlow_CreatesAppointmentAndMarksAttended()
     {
         var date = _fixture.Date.ToString("yyyy-MM-dd");
@@ -62,6 +79,19 @@ public sealed class ApiIntegrationTests : IClassFixture<ApiFixture>
         Assert.Equal(30, created.DurationMinutes);
         Assert.Equal(5, created.BufferMinutes);
         Assert.Equal(1500m, created.Price);
+
+        using var publicClient = _fixture.Factory.CreateClient();
+        var publicView = await publicClient.GetAsync($"/api/bookings/{created.Id}?phone=12345678");
+        publicView.EnsureSuccessStatusCode();
+        var viewed = await publicView.Content.ReadFromJsonAsync<AppointmentResponse>();
+        Assert.Equal(created.Id, viewed!.Id);
+
+        var wrongPhone = await publicClient.GetAsync($"/api/bookings/{created.Id}?phone=87654321");
+        Assert.Equal(HttpStatusCode.Unauthorized, wrongPhone.StatusCode);
+
+        var publicAvailability = await publicClient.GetAsync(
+            $"/api/bookings/{created.Id}/availability?phone=12345678&date={date}");
+        publicAvailability.EnsureSuccessStatusCode();
 
         var agendaResponse = await _fixture.Client.GetAsync($"/api/appointments?branchId={_fixture.BranchId}&date={date}");
         agendaResponse.EnsureSuccessStatusCode();

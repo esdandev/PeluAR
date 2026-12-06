@@ -9,6 +9,7 @@ public sealed class AppointmentHistoryConfiguration : IEntityTypeConfiguration<A
     public void Configure(EntityTypeBuilder<AppointmentHistory> builder)
     {
         builder.HasKey(x => x.Id);
+        builder.Property(x => x.Id).ValueGeneratedNever();
         builder.HasOne<Professional>().WithMany().HasForeignKey(x => x.PreviousProfessionalId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => x.AppointmentId);
     }

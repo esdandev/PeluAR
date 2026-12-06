@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using PeluAR.Application.Appointments;
+using PeluAR.Application.Availability;
 
 namespace PeluAR.Api.Controllers;
 
@@ -33,5 +34,26 @@ public sealed class BookingsController(IAppointmentBookingService bookingService
     public async Task<ActionResult<AppointmentResponse>> Reschedule(Guid id, ClientRescheduleAppointmentRequest request, CancellationToken cancellationToken)
     {
         return Ok(await lifecycleService.RescheduleByClientAsync(id, request, cancellationToken));
+    }
+
+    [HttpGet("{id:guid}")]
+    [AllowAnonymous]
+    [EnableRateLimiting("booking")]
+    public async Task<ActionResult<AppointmentResponse>> Get(Guid id, [FromQuery] string phone, CancellationToken cancellationToken)
+    {
+        return Ok(await lifecycleService.GetByClientAsync(id, phone, cancellationToken));
+    }
+
+    [HttpGet("{id:guid}/availability")]
+    [AllowAnonymous]
+    [EnableRateLimiting("booking")]
+    public async Task<ActionResult<AvailabilityResponse>> GetAvailability(
+        Guid id,
+        [FromQuery] string phone,
+        [FromQuery] DateOnly date,
+        [FromQuery] Guid? professionalId,
+        CancellationToken cancellationToken)
+    {
+        return Ok(await lifecycleService.GetClientRescheduleAvailabilityAsync(id, phone, date, professionalId, cancellationToken));
     }
 }

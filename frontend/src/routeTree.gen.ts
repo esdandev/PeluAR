@@ -10,33 +10,194 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as LoginRouteImport } from './routes/login'
+import { Route as ReservarRouteImport } from './routes/reservar'
+import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
+import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppSchedulesRouteImport } from './routes/_app/schedules'
+import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as MiTurnoIndexRouteImport } from './routes/mi-turno/index'
+import { Route as MiTurnoAppointmentIdRouteImport } from './routes/mi-turno/$appointmentId'
+import { Route as AppAppointmentsAppointmentIdRouteImport } from './routes/_app/appointments/$appointmentId'
+import { Route as AppAppointmentsNewRouteImport } from './routes/_app/appointments/new'
+import { Route as AppClientsIndexRouteImport } from './routes/_app/clients/index'
+import { Route as AppClientsClientIdRouteImport } from './routes/_app/clients/$clientId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReservarRoute = ReservarRouteImport.update({
+  id: '/reservar',
+  path: '/reservar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppCatalogRoute = AppCatalogRouteImport.update({
+  id: '/catalog',
+  path: '/catalog',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSchedulesRoute = AppSchedulesRouteImport.update({
+  id: '/schedules',
+  path: '/schedules',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSettingsRoute = AppSettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => AppRoute,
+} as any)
+const MiTurnoIndexRoute = MiTurnoIndexRouteImport.update({
+  id: '/mi-turno/',
+  path: '/mi-turno/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MiTurnoAppointmentIdRoute = MiTurnoAppointmentIdRouteImport.update({
+  id: '/mi-turno/$appointmentId',
+  path: '/mi-turno/$appointmentId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppAppointmentsAppointmentIdRoute =
+  AppAppointmentsAppointmentIdRouteImport.update({
+    id: '/appointments/$appointmentId',
+    path: '/appointments/$appointmentId',
+    getParentRoute: () => AppRoute,
+  } as any)
+const AppAppointmentsNewRoute = AppAppointmentsNewRouteImport.update({
+  id: '/appointments/new',
+  path: '/appointments/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientsIndexRoute = AppClientsIndexRouteImport.update({
+  id: '/clients/',
+  path: '/clients/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppClientsClientIdRoute = AppClientsClientIdRouteImport.update({
+  id: '/clients/$clientId',
+  path: '/clients/$clientId',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/reservar': typeof ReservarRoute
+  '/catalog': typeof AppCatalogRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/schedules': typeof AppSchedulesRoute
+  '/settings': typeof AppSettingsRoute
+  '/mi-turno/$appointmentId': typeof MiTurnoAppointmentIdRoute
+  '/mi-turno/': typeof MiTurnoIndexRoute
+  '/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
+  '/appointments/new': typeof AppAppointmentsNewRoute
+  '/clients/$clientId': typeof AppClientsClientIdRoute
+  '/clients/': typeof AppClientsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/login': typeof LoginRoute
+  '/reservar': typeof ReservarRoute
+  '/catalog': typeof AppCatalogRoute
+  '/dashboard': typeof AppDashboardRoute
+  '/schedules': typeof AppSchedulesRoute
+  '/settings': typeof AppSettingsRoute
+  '/mi-turno/$appointmentId': typeof MiTurnoAppointmentIdRoute
+  '/mi-turno': typeof MiTurnoIndexRoute
+  '/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
+  '/appointments/new': typeof AppAppointmentsNewRoute
+  '/clients/$clientId': typeof AppClientsClientIdRoute
+  '/clients': typeof AppClientsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_app': typeof AppRouteWithChildren
+  '/login': typeof LoginRoute
+  '/reservar': typeof ReservarRoute
+  '/_app/catalog': typeof AppCatalogRoute
+  '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/schedules': typeof AppSchedulesRoute
+  '/_app/settings': typeof AppSettingsRoute
+  '/mi-turno/$appointmentId': typeof MiTurnoAppointmentIdRoute
+  '/mi-turno/': typeof MiTurnoIndexRoute
+  '/_app/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
+  '/_app/appointments/new': typeof AppAppointmentsNewRoute
+  '/_app/clients/$clientId': typeof AppClientsClientIdRoute
+  '/_app/clients/': typeof AppClientsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/reservar'
+    | '/catalog'
+    | '/dashboard'
+    | '/schedules'
+    | '/settings'
+    | '/mi-turno/$appointmentId'
+    | '/mi-turno/'
+    | '/appointments/$appointmentId'
+    | '/appointments/new'
+    | '/clients/$clientId'
+    | '/clients/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/login'
+    | '/reservar'
+    | '/catalog'
+    | '/dashboard'
+    | '/schedules'
+    | '/settings'
+    | '/mi-turno/$appointmentId'
+    | '/mi-turno'
+    | '/appointments/$appointmentId'
+    | '/appointments/new'
+    | '/clients/$clientId'
+    | '/clients'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/login'
+    | '/reservar'
+    | '/_app/catalog'
+    | '/_app/dashboard'
+    | '/_app/schedules'
+    | '/_app/settings'
+    | '/mi-turno/$appointmentId'
+    | '/mi-turno/'
+    | '/_app/appointments/$appointmentId'
+    | '/_app/appointments/new'
+    | '/_app/clients/$clientId'
+    | '/_app/clients/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AppRoute: typeof AppRouteWithChildren
+  LoginRoute: typeof LoginRoute
+  ReservarRoute: typeof ReservarRoute
+  MiTurnoAppointmentIdRoute: typeof MiTurnoAppointmentIdRoute
+  MiTurnoIndexRoute: typeof MiTurnoIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +209,131 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app': {
+      id: '/_app'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AppRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reservar': {
+      id: '/reservar'
+      path: '/reservar'
+      fullPath: '/reservar'
+      preLoaderRoute: typeof ReservarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/catalog': {
+      id: '/_app/catalog'
+      path: '/catalog'
+      fullPath: '/catalog'
+      preLoaderRoute: typeof AppCatalogRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/schedules': {
+      id: '/_app/schedules'
+      path: '/schedules'
+      fullPath: '/schedules'
+      preLoaderRoute: typeof AppSchedulesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/settings': {
+      id: '/_app/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof AppSettingsRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/mi-turno/': {
+      id: '/mi-turno/'
+      path: '/mi-turno'
+      fullPath: '/mi-turno/'
+      preLoaderRoute: typeof MiTurnoIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mi-turno/$appointmentId': {
+      id: '/mi-turno/$appointmentId'
+      path: '/mi-turno/$appointmentId'
+      fullPath: '/mi-turno/$appointmentId'
+      preLoaderRoute: typeof MiTurnoAppointmentIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/appointments/$appointmentId': {
+      id: '/_app/appointments/$appointmentId'
+      path: '/appointments/$appointmentId'
+      fullPath: '/appointments/$appointmentId'
+      preLoaderRoute: typeof AppAppointmentsAppointmentIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/appointments/new': {
+      id: '/_app/appointments/new'
+      path: '/appointments/new'
+      fullPath: '/appointments/new'
+      preLoaderRoute: typeof AppAppointmentsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clients/': {
+      id: '/_app/clients/'
+      path: '/clients'
+      fullPath: '/clients/'
+      preLoaderRoute: typeof AppClientsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/clients/$clientId': {
+      id: '/_app/clients/$clientId'
+      path: '/clients/$clientId'
+      fullPath: '/clients/$clientId'
+      preLoaderRoute: typeof AppClientsClientIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
+interface AppRouteChildren {
+  AppCatalogRoute: typeof AppCatalogRoute
+  AppDashboardRoute: typeof AppDashboardRoute
+  AppSchedulesRoute: typeof AppSchedulesRoute
+  AppSettingsRoute: typeof AppSettingsRoute
+  AppAppointmentsAppointmentIdRoute: typeof AppAppointmentsAppointmentIdRoute
+  AppAppointmentsNewRoute: typeof AppAppointmentsNewRoute
+  AppClientsClientIdRoute: typeof AppClientsClientIdRoute
+  AppClientsIndexRoute: typeof AppClientsIndexRoute
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppCatalogRoute: AppCatalogRoute,
+  AppDashboardRoute: AppDashboardRoute,
+  AppSchedulesRoute: AppSchedulesRoute,
+  AppSettingsRoute: AppSettingsRoute,
+  AppAppointmentsAppointmentIdRoute: AppAppointmentsAppointmentIdRoute,
+  AppAppointmentsNewRoute: AppAppointmentsNewRoute,
+  AppClientsClientIdRoute: AppClientsClientIdRoute,
+  AppClientsIndexRoute: AppClientsIndexRoute,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AppRoute: AppRouteWithChildren,
+  LoginRoute: LoginRoute,
+  ReservarRoute: ReservarRoute,
+  MiTurnoAppointmentIdRoute: MiTurnoAppointmentIdRoute,
+  MiTurnoIndexRoute: MiTurnoIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
