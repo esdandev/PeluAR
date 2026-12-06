@@ -30,10 +30,11 @@ backend/
     ├── data/           Tests de EF Core / PostgreSQL
     └── api/            Tests de endpoints
 frontend/
-├── src/features/   Screaming Architecture: un módulo por dominio
-├── src/components/ Atomic Design: atoms, molecules, organisms, templates, pages
-├── src/app/        Router y providers
-└── src/lib/        Cliente HTTP y utilidades
+├── src/features/        Screaming Architecture: un módulo por dominio
+├── src/components/ui/   Componentes compartidos (Atomic Design como criterio)
+├── src/components/layout/ Estructura de pantalla: shell, header, sidebar
+├── src/app/             Router, providers y páginas generales
+└── src/lib/             Cliente HTTP y utilidades
 docs/               Documentación
 ```
 
@@ -67,7 +68,9 @@ Documento canónico: [docs/conventions.md](docs/conventions.md). Resumen operati
 - Mobile first: diseño y validación en viewport de celular (~390px); toda prueba visual se muestra en DevTools con tamaño de celular.
 - Screaming Architecture: cada dominio en `src/features/<feature>/` (con sus `components`, `hooks`, `services` internos). No crear carpetas globales por tipo.
 - Un feature no importa código interno de otro; solo a través de su API pública (`index.ts`).
-- Atomic Design para UI compartida en `src/components/`: `atoms` → `molecules` → `organisms` → `templates` → `pages`. Cada nivel solo importa niveles inferiores; `pages` solo compone y conecta rutas, sin lógica de negocio. Componentes específicos de un dominio se quedan dentro de su feature.
+- Atomic Design como criterio de composición, no como taxonomía de carpetas: componentes compartidos en `src/components/ui`; estructura de pantalla en `src/components/layout`. No crear `atoms/`, `molecules/`, etc.
+- Extraer un componente a compartido solo cuando se reutiliza; lo específico de un dominio se queda en su feature.
+- Páginas generales en `src/app/pages`; una página compone y conecta rutas, sin lógica de negocio.
 - Fechas y horarios en UTC en la API; la conversión a hora local (America/Argentina/Buenos_Aires) es responsabilidad del frontend.
 - No agregar dependencias sin justificarlo.
 - Validar siempre en el borde: entradas de API y formularios.

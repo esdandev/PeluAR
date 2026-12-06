@@ -41,13 +41,10 @@ PeluAR/
 │   │   │       ├── components/
 │   │   │       ├── hooks/
 │   │   │       └── services/
-│   │   ├── components/ # Atomic Design compartido
-│   │   │   ├── atoms/
-│   │   │   ├── molecules/
-│   │   │   ├── organisms/
-│   │   │   ├── templates/
-│   │   │   └── pages/
-│   │   ├── app/        # Router y providers
+│   │   ├── components/
+│   │   │   ├── ui/     # Componentes compartidos (Atomic Design como criterio)
+│   │   │   └── layout/ # Shell, header, sidebar
+│   │   ├── app/        # Router, providers y páginas generales
 │   │   └── lib/        # Cliente HTTP y utilidades
 │   └── ...
 └── docs/               # Documentación funcional y técnica

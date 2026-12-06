@@ -50,10 +50,9 @@ crosscutting es transversal
 - Cada dominio vive en `src/features/<feature>/` con sus propios `components/`, `hooks/` y `services/`.
 - Prohibido crear carpetas globales por tipo (`hooks/`, `services/` sueltos fuera de `features/`).
 - Un feature no importa código interno de otro: solo a través de su API pública (`index.ts`).
-- UI compartida en `src/components/` con Atomic Design:
-  - `atoms` → `molecules` → `organisms` → `templates` → `pages`.
-  - Cada nivel solo importa niveles inferiores.
-  - `pages` solo compone y conecta rutas; sin lógica de negocio.
+- Atomic Design como criterio de composición, no como estructura literal de carpetas: no crear `atoms/`, `molecules/`, etc. Componentes compartidos en `src/components/ui`; estructura de pantalla en `src/components/layout`.
+- Un componente se extrae a compartido cuando se reutiliza; lo específico de un dominio queda en su feature.
+- Páginas generales en `src/app/pages`; una página compone y conecta rutas, sin lógica de negocio.
 - Componentes específicos de un dominio se quedan dentro de su feature, aunque sean grandes.
 - Componentes funcionales y TypeScript; evitar `any`.
 - Navegación con React Router; las rutas se declaran en `src/app` y apuntan a los componentes de `pages`.
