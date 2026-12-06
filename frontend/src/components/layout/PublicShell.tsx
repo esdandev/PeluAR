@@ -5,6 +5,9 @@ import { Logo } from '../ui';
 export function PublicShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-brand focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white">
+        Saltar al contenido
+      </a>
       <header className="sticky top-0 z-20 border-b border-line/70 bg-canvas/85 backdrop-blur">
         <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-8">
           <Link to="/" aria-label="PeluAR, inicio">
@@ -27,7 +30,7 @@ export function PublicShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main id="main-content" className="flex-1">{children}</main>
 
       <footer className="border-t border-line/70 px-5 py-6 text-center text-xs text-muted">
         PeluAR · Gestión y reservas para peluquerías
