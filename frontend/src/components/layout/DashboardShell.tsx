@@ -6,7 +6,7 @@ import { Badge, Icon, Logo, cn, type IconName } from '../ui';
 interface NavItem {
   label: string;
   icon: IconName;
-  to?: '/dashboard' | '/clients' | '/catalog';
+  to?: '/dashboard' | '/clients' | '/catalog' | '/schedules';
 }
 
 const navItems: NavItem[] = [
@@ -14,7 +14,7 @@ const navItems: NavItem[] = [
   { label: 'Turnos', icon: 'list' },
   { label: 'Clientes', icon: 'users', to: '/clients' },
   { label: 'Catálogo', icon: 'briefcase', to: '/catalog' },
-  { label: 'Horarios', icon: 'clock' },
+  { label: 'Horarios', icon: 'clock', to: '/schedules' },
 ];
 
 export function DashboardShell() {

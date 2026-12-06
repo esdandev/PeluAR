@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppCatalogRouteImport } from './routes/_app/catalog'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppSchedulesRouteImport } from './routes/_app/schedules'
 import { Route as AppAppointmentsAppointmentIdRouteImport } from './routes/_app/appointments/$appointmentId'
 import { Route as AppAppointmentsNewRouteImport } from './routes/_app/appointments/new'
 import { Route as AppClientsIndexRouteImport } from './routes/_app/clients/index'
@@ -43,6 +44,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppSchedulesRoute = AppSchedulesRouteImport.update({
+  id: '/schedules',
+  path: '/schedules',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppAppointmentsAppointmentIdRoute =
   AppAppointmentsAppointmentIdRouteImport.update({
     id: '/appointments/$appointmentId',
@@ -70,6 +76,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/catalog': typeof AppCatalogRoute
   '/dashboard': typeof AppDashboardRoute
+  '/schedules': typeof AppSchedulesRoute
   '/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
   '/appointments/new': typeof AppAppointmentsNewRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/catalog': typeof AppCatalogRoute
   '/dashboard': typeof AppDashboardRoute
+  '/schedules': typeof AppSchedulesRoute
   '/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
   '/appointments/new': typeof AppAppointmentsNewRoute
   '/clients/$clientId': typeof AppClientsClientIdRoute
@@ -92,6 +100,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/catalog': typeof AppCatalogRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/schedules': typeof AppSchedulesRoute
   '/_app/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
   '/_app/appointments/new': typeof AppAppointmentsNewRoute
   '/_app/clients/$clientId': typeof AppClientsClientIdRoute
@@ -104,6 +113,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/catalog'
     | '/dashboard'
+    | '/schedules'
     | '/appointments/$appointmentId'
     | '/appointments/new'
     | '/clients/$clientId'
@@ -114,6 +124,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/catalog'
     | '/dashboard'
+    | '/schedules'
     | '/appointments/$appointmentId'
     | '/appointments/new'
     | '/clients/$clientId'
@@ -125,6 +136,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/catalog'
     | '/_app/dashboard'
+    | '/_app/schedules'
     | '/_app/appointments/$appointmentId'
     | '/_app/appointments/new'
     | '/_app/clients/$clientId'
@@ -174,6 +186,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/schedules': {
+      id: '/_app/schedules'
+      path: '/schedules'
+      fullPath: '/schedules'
+      preLoaderRoute: typeof AppSchedulesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/appointments/$appointmentId': {
       id: '/_app/appointments/$appointmentId'
       path: '/appointments/$appointmentId'
@@ -208,6 +227,7 @@ declare module '@tanstack/react-router' {
 interface AppRouteChildren {
   AppCatalogRoute: typeof AppCatalogRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppSchedulesRoute: typeof AppSchedulesRoute
   AppAppointmentsAppointmentIdRoute: typeof AppAppointmentsAppointmentIdRoute
   AppAppointmentsNewRoute: typeof AppAppointmentsNewRoute
   AppClientsClientIdRoute: typeof AppClientsClientIdRoute
@@ -217,6 +237,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppCatalogRoute: AppCatalogRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppSchedulesRoute: AppSchedulesRoute,
   AppAppointmentsAppointmentIdRoute: AppAppointmentsAppointmentIdRoute,
   AppAppointmentsNewRoute: AppAppointmentsNewRoute,
   AppClientsClientIdRoute: AppClientsClientIdRoute,

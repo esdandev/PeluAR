@@ -51,3 +51,8 @@ export function formatCurrency(value: number): string {
     maximumFractionDigits: 0,
   }).format(value);
 }
+
+// shortcut: Buenos Aires has no DST; revisit if the salon operates in another zone.
+export function salonDateTimeInputToUtc(value: string): string {
+  return new Date(`${value}:00-03:00`).toISOString();
+}
