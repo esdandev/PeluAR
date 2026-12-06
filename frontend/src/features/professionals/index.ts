@@ -1,2 +1,2 @@
-export { listProfessionals } from './professionals-service';
-export type { Professional } from './types';
+export { createProfessional, listProfessionals, updateProfessional } from './professionals-service';
+export type { CreateProfessionalRequest, Professional, UpdateProfessionalRequest } from './types';

@@ -6,14 +6,14 @@ import { Badge, Icon, Logo, cn, type IconName } from '../ui';
 interface NavItem {
   label: string;
   icon: IconName;
-  to?: '/dashboard' | '/clients';
+  to?: '/dashboard' | '/clients' | '/catalog';
 }
 
 const navItems: NavItem[] = [
   { label: 'Agenda', icon: 'calendar', to: '/dashboard' },
   { label: 'Turnos', icon: 'list' },
   { label: 'Clientes', icon: 'users', to: '/clients' },
-  { label: 'Catálogo', icon: 'briefcase' },
+  { label: 'Catálogo', icon: 'briefcase', to: '/catalog' },
   { label: 'Horarios', icon: 'clock' },
 ];
 

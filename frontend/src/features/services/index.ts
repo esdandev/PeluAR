@@ -1,2 +1,2 @@
-export { listServices } from './services-service';
-export type { Service } from './types';
+export { createService, listServices, updateService } from './services-service';
+export type { CreateServiceRequest, Service, UpdateServiceRequest } from './types';
