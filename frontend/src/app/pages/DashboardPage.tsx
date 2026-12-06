@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { Link } from '@tanstack/react-router';
 import {
   Alert,
   Badge,
@@ -156,7 +157,14 @@ export function DashboardPage() {
         ) : (
           <div className="space-y-3">
             {agenda.data.map((appointment) => (
-              <AppointmentCard key={appointment.id} appointment={appointment} />
+              <Link
+                key={appointment.id}
+                to="/appointments/$appointmentId"
+                params={{ appointmentId: appointment.id }}
+                className="block"
+              >
+                <AppointmentCard appointment={appointment} />
+              </Link>
             ))}
           </div>
         )}

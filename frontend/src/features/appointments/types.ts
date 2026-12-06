@@ -24,3 +24,18 @@ export interface AppointmentListParams {
   professionalId?: string;
   status?: AppointmentStatus;
 }
+
+export interface RescheduleAppointmentRequest {
+  startAt: string;
+  professionalId?: string;
+}
+
+export interface CreateAppointmentRequest {
+  branchId: string;
+  serviceId: string;
+  professionalId: string;
+  startAt: string;
+  clientId?: string;
+  clientName?: string;
+  clientPhone?: string;
+}
