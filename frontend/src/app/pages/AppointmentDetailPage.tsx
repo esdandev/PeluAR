@@ -307,7 +307,14 @@ function RescheduleForm({ appointment, onDone, onCancel }: RescheduleFormProps) 
     null,
   );
 
-  const slots = (availability.data?.startTimes ?? []).filter(
+  const currentAvailability =
+    availability.data &&
+    availability.data.professionalId === professionalId &&
+    availability.data.date === date
+      ? availability.data
+      : null;
+
+  const slots = (currentAvailability?.startTimes ?? []).filter(
     (slot) => new Date(slot).getTime() !== new Date(appointment.startAt).getTime(),
   );
 
@@ -371,7 +378,7 @@ function RescheduleForm({ appointment, onDone, onCancel }: RescheduleFormProps) 
             <Alert tone="error" title="No pudimos cargar la disponibilidad">
               {availability.error}
             </Alert>
-          ) : availability.loading ? (
+          ) : availability.loading || !currentAvailability ? (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
               {Array.from({ length: 6 }).map((_, index) => (
                 <Skeleton key={index} className="h-9 w-full rounded-full" />
