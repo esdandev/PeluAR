@@ -105,6 +105,7 @@ crosscutting es transversal
 - Trabajo en ramas cortas: `feat/...`, `fix/...`.
 - Formato de commit: `feat:`, `fix:`, `chore:` o `security:` + descripción corta en inglés natural.
   Ejemplo: `feat: appointment overlap validation`.
+- Un commit por ticket de backend o frontend; incluir el ID (`B-12`) en el mensaje.
 - No commitear `node_modules/`, `bin/`, `obj/`, secretos ni archivos de IDE.
 
 ## Alcance

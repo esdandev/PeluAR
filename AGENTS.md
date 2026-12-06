@@ -28,7 +28,7 @@ backend/
 └── test/
     ├── domain/         Tests de reglas de negocio
     ├── application/    Tests de casos de uso
-    ├── data/           Tests de EF Core / PostgreSQL
+    ├── data/           Tests de EF Core / SQLite
     └── api/            Tests de endpoints
 frontend/
 ├── src/features/        Screaming Architecture: un módulo por dominio
@@ -45,7 +45,7 @@ Dependencias entre capas: `api` → `application` → `domain`; `data` implement
 ## Comandos
 
 ```bash
-dotnet run --project backend        # API
+dotnet run --project backend/api    # API
 dotnet test                         # Tests backend
 cd frontend && npm install          # Instalar frontend
 cd frontend && npm run dev          # Frontend en desarrollo
@@ -86,6 +86,7 @@ Documento canónico: [docs/conventions.md](docs/conventions.md). Resumen operati
 
 - Ramas: `dev` es la rama de integración; trabajo en ramas cortas `feat/...`, `fix/...`.
 - Commits: `feat:`, `fix:`, `chore:` o `security:` + descripción corta en inglés natural (ej. `feat: appointment overlap validation`).
+- Un commit por ticket de backend o frontend; incluir el ID (`B-12`) en el mensaje.
 - No commitear secretos, `appsettings.Development.json` con credenciales, ni `node_modules`.
 
 ## Lo que NO hacer
