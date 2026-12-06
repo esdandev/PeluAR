@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppAppointmentsAppointmentIdRouteImport } from './routes/_app/appointments/$appointmentId'
+import { Route as AppAppointmentsNewRouteImport } from './routes/_app/appointments/new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,18 +41,25 @@ const AppAppointmentsAppointmentIdRoute =
     path: '/appointments/$appointmentId',
     getParentRoute: () => AppRoute,
   } as any)
+const AppAppointmentsNewRoute = AppAppointmentsNewRouteImport.update({
+  id: '/appointments/new',
+  path: '/appointments/new',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/dashboard': typeof AppDashboardRoute
   '/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
+  '/appointments/new': typeof AppAppointmentsNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
   '/dashboard': typeof AppDashboardRoute
   '/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
+  '/appointments/new': typeof AppAppointmentsNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -60,12 +68,23 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/appointments/$appointmentId': typeof AppAppointmentsAppointmentIdRoute
+  '/_app/appointments/new': typeof AppAppointmentsNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/dashboard' | '/appointments/$appointmentId'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/dashboard'
+    | '/appointments/$appointmentId'
+    | '/appointments/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/dashboard' | '/appointments/$appointmentId'
+  to:
+    | '/'
+    | '/login'
+    | '/dashboard'
+    | '/appointments/$appointmentId'
+    | '/appointments/new'
   id:
     | '__root__'
     | '/'
@@ -73,6 +92,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/_app/dashboard'
     | '/_app/appointments/$appointmentId'
+    | '/_app/appointments/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -118,17 +138,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppAppointmentsAppointmentIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/appointments/new': {
+      id: '/_app/appointments/new'
+      path: '/appointments/new'
+      fullPath: '/appointments/new'
+      preLoaderRoute: typeof AppAppointmentsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
   AppAppointmentsAppointmentIdRoute: typeof AppAppointmentsAppointmentIdRoute
+  AppAppointmentsNewRoute: typeof AppAppointmentsNewRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
   AppAppointmentsAppointmentIdRoute: AppAppointmentsAppointmentIdRoute,
+  AppAppointmentsNewRoute: AppAppointmentsNewRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)

@@ -4,6 +4,7 @@ import {
   Alert,
   Badge,
   Button,
+  buttonClassName,
   Card,
   CardLabel,
   EmptyState,
@@ -60,10 +61,10 @@ export function DashboardPage() {
               <Icon name="sparkles" size={15} />
               Actualizar
             </Button>
-            <Button size="sm" disabled title="Próximamente en F-08">
+            <Link to="/appointments/new" className={buttonClassName('primary', 'sm')}>
               <Icon name="plus" size={15} />
               Nuevo turno
-            </Button>
+            </Link>
           </>
         }
       />
