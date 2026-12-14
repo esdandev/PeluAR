@@ -15,7 +15,7 @@ const navItems: NavItem[] = [
   { label: 'Agenda', icon: 'calendar', to: '/dashboard' },
   { label: 'Clientes', icon: 'users', to: '/clients' },
   { label: 'Catálogo', icon: 'briefcase', to: '/catalog' },
-  { label: 'Horarios', icon: 'clock', to: '/schedules' },
+  { label: 'Días no hábiles', icon: 'clock', to: '/schedules' },
   { label: 'Configuración', icon: 'settings', to: '/settings' },
 ];
 
@@ -35,7 +35,7 @@ export function DashboardShell() {
         Saltar al contenido
       </a>
 
-      <aside className="hidden w-64 shrink-0 border-r border-line/80 bg-surface/70 px-4 py-6 lg:flex lg:flex-col">
+      <aside className="hidden w-64 shrink-0 border-r border-line/80 bg-surface/70 px-4 py-6 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:flex-col lg:overflow-y-auto">
         <div className="px-2">
           <Link to="/" aria-label="PeluAR, ir al sitio público">
             <Logo />
@@ -137,7 +137,7 @@ function MobileItem({ item, active }: { item: NavItem; active: boolean }) {
       )}
     >
       <Icon name={item.icon} size={19} />
-      <span className="text-[10px] font-semibold leading-none">{item.label}</span>
+      <span className="text-center text-[10px] font-semibold leading-tight">{item.label}</span>
     </Link>
   );
 }

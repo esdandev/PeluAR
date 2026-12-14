@@ -1,8 +1,12 @@
 import { apiFetch, buildQuery } from '../../lib/api';
-import type { Appointment, AppointmentListParams, CreateAppointmentRequest, RescheduleAppointmentRequest } from './types';
+import type { Appointment, AppointmentListParams, AppointmentSummary, CreateAppointmentRequest, RescheduleAppointmentRequest } from './types';
 
 export function listAppointments(params: AppointmentListParams): Promise<Appointment[]> {
   return apiFetch<Appointment[]>(`/api/appointments${buildQuery(params)}`);
+}
+
+export function getAppointmentSummary(branchId: string, date: string): Promise<AppointmentSummary> {
+  return apiFetch<AppointmentSummary>(`/api/appointments/summary${buildQuery({ branchId, date })}`);
 }
 
 export function getAppointment(id: string): Promise<Appointment> {

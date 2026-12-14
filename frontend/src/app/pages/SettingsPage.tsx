@@ -15,7 +15,7 @@ import { useAuth } from '../../features/auth';
 export function SettingsPage() {
   const { session } = useAuth();
   const [copied, setCopied] = useState(false);
-  const publicUrl = `${window.location.origin}/reservar`;
+  const publicUrl = `${window.location.origin}/`;
 
   const copyLink = async () => {
     try {
@@ -49,7 +49,7 @@ export function SettingsPage() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Link to="/" className={buttonClassName('secondary', 'sm')}>
-            Ver landing
+            Ver reserva
             <Icon name="arrow-right" size={14} />
           </Link>
           <Link to="/mi-turno" className={buttonClassName('secondary', 'sm')}>
@@ -89,7 +89,7 @@ export function SettingsPage() {
             <Icon name="briefcase" size={14} />
           </Link>
           <Link to="/schedules" className={buttonClassName('secondary', 'sm')}>
-            Horarios
+            Días no hábiles
             <Icon name="clock" size={14} />
           </Link>
         </div>

@@ -5,6 +5,7 @@ export interface Service {
   durationMinutes: number;
   bufferMinutes: number;
   price: number;
+  photoUrl: string | null;
   isActive: boolean;
 }
 

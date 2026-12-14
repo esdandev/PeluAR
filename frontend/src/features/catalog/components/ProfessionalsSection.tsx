@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useFieldArray, useForm } from 'react-hook-form';
 import {
   Alert,
   Badge,
@@ -16,10 +16,12 @@ import {
 import type { Branch } from '../../branches';
 import {
   createProfessional,
+  replaceProfessionalSchedules,
   updateProfessional,
   type Professional,
 } from '../../professionals';
 import type { Service } from '../../services';
+import { listSchedules, weekDays } from '../../schedules';
 
 interface ProfessionalsSectionProps {
   branches: Branch[];
@@ -34,6 +36,10 @@ interface ProfessionalFormValues {
   branchId: string;
   fullName: string;
   isActive: boolean;
+  schedules: { scheduleId: string; dayOfWeek: string; startTime: string; endTime: string }[];
+  bulkDays: string[];
+  bulkStart: string;
+  bulkEnd: string;
 }
 
 export function ProfessionalsSection({
@@ -50,16 +56,38 @@ export function ProfessionalsSection({
   const [servicesError, setServicesError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [scheduleLoading, setScheduleLoading] = useState(false);
+  const [scheduleLoadError, setScheduleLoadError] = useState(false);
+  const [bulkError, setBulkError] = useState<string | null>(null);
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
+    getValues,
+    setValue,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<ProfessionalFormValues>({
-    defaultValues: { branchId: '', fullName: '', isActive: true },
+    defaultValues: { branchId: '', fullName: '', isActive: true, schedules: [], bulkDays: [], bulkStart: '09:00', bulkEnd: '18:00' },
   });
+  const { fields, append, remove, replace } = useFieldArray({ control, name: 'schedules' });
+
+  const loadSchedules = async (professional: Professional) => {
+    setScheduleLoading(true);
+    setScheduleLoadError(false);
+    try {
+      const schedules = await listSchedules({ branchId: professional.branchId, professionalId: professional.id });
+      const own = schedules.filter((schedule) => schedule.professionalId === professional.id);
+      replace(own.map((schedule) => ({ scheduleId: schedule.id, dayOfWeek: schedule.dayOfWeek, startTime: schedule.startTime.slice(0, 5), endTime: schedule.endTime.slice(0, 5) })));
+    } catch (cause) {
+      setScheduleLoadError(true);
+      setActionError(cause instanceof Error ? cause.message : 'No se pudieron cargar los horarios.');
+    } finally {
+      setScheduleLoading(false);
+    }
+  };
 
   const branchId = watch('branchId');
   const branchServices = services.filter((service) => service.branchId === branchId);
@@ -71,7 +99,10 @@ export function ProfessionalsSection({
     setSelectedServiceIds([]);
     setServicesError(null);
     setNotice(null);
-    reset({ branchId: branches[0]?.id ?? '', fullName: '', isActive: true });
+    setActionError(null);
+    setScheduleLoadError(false);
+    setBulkError(null);
+    reset({ branchId: branches[0]?.id ?? '', fullName: '', isActive: true, schedules: [], bulkDays: [], bulkStart: '09:00', bulkEnd: '18:00' });
   };
 
   const openEdit = (professional: Professional) => {
@@ -80,7 +111,10 @@ export function ProfessionalsSection({
     setSelectedServiceIds(professional.serviceIds);
     setServicesError(null);
     setNotice(null);
-    reset({ branchId: professional.branchId, fullName: professional.fullName, isActive: professional.isActive });
+    setActionError(null);
+    setBulkError(null);
+    reset({ branchId: professional.branchId, fullName: professional.fullName, isActive: professional.isActive, schedules: [], bulkDays: [], bulkStart: '09:00', bulkEnd: '18:00' });
+    void loadSchedules(professional);
   };
 
   const toggleService = (serviceId: string) => {
@@ -90,29 +124,57 @@ export function ProfessionalsSection({
     );
   };
 
+  const addSchedules = () => {
+    const { bulkDays, bulkStart, bulkEnd, schedules } = getValues();
+    if (!bulkDays.length || !bulkStart || !bulkEnd || bulkEnd <= bulkStart) {
+      setBulkError('Elegí al menos un día y un horario válido.');
+      return;
+    }
+    if (schedules.some((row) => bulkDays.includes(row.dayOfWeek) && bulkStart < row.endTime && row.startTime < bulkEnd)) {
+      setBulkError('El intervalo se superpone con un horario ya cargado.');
+      return;
+    }
+    setBulkError(null);
+    append(bulkDays.map((dayOfWeek) => ({ scheduleId: '', dayOfWeek, startTime: bulkStart, endTime: bulkEnd })));
+    setValue('bulkDays', []);
+  };
+
   const onSubmit = handleSubmit(async (values) => {
     setActionError(null);
     setNotice(null);
+    if (values.bulkDays.length) {
+      setBulkError('Agregá el horario seleccionado antes de guardar.');
+      return;
+    }
     const serviceIds = selectedServiceIds.filter((id) => branchServices.some((service) => service.id === id));
     if (serviceIds.length === 0) {
       setServicesError('Elegí al menos un servicio.');
       return;
     }
+    if (values.schedules.some((row, index) => values.schedules.some((other, otherIndex) => index !== otherIndex && row.dayOfWeek === other.dayOfWeek && row.startTime < other.endTime && other.startTime < row.endTime))) {
+      setActionError('Hay horarios superpuestos en el mismo día.');
+      return;
+    }
 
+    let professional: Professional | null = null;
     try {
       if (editing) {
-        await updateProfessional(editing.id, {
+        professional = await updateProfessional(editing.id, {
           fullName: values.fullName.trim(),
           isActive: values.isActive,
           serviceIds,
         });
       } else {
-        await createProfessional({
+        professional = await createProfessional({
           branchId: values.branchId,
           fullName: values.fullName.trim(),
           serviceIds,
         });
       }
+
+      setEditing(professional);
+      reload();
+      await replaceProfessionalSchedules(professional.id, values.schedules.map(({ dayOfWeek, startTime, endTime }) => ({ dayOfWeek, startTime, endTime })));
 
       setShowForm(false);
       setEditing(null);
@@ -120,7 +182,10 @@ export function ProfessionalsSection({
       setNotice(editing ? 'Profesional actualizado.' : 'Profesional creado.');
       reload();
     } catch (cause) {
-      setActionError(cause instanceof Error ? cause.message : 'No se pudo guardar el profesional.');
+      const message = cause instanceof Error ? cause.message : 'Ocurrió un error.';
+      if (professional) {
+        setActionError(`El profesional se guardó, pero no se pudieron guardar los horarios. Podés corregirlos y reintentar. ${message}`);
+      } else setActionError(message);
     }
   });
 
@@ -131,7 +196,7 @@ export function ProfessionalsSection({
           <h2 className="font-display text-xl text-ink">Profesionales</h2>
           <p className="mt-1 text-sm text-muted">Quién atiende y qué servicios tiene habilitados.</p>
         </div>
-        <Button size="sm" onClick={openCreate} disabled={branches.length === 0}>
+        <Button size="sm" onClick={openCreate} disabled={branches.length === 0 || scheduleLoading}>
           <Icon name="plus" size={15} />
           Agregar
         </Button>
@@ -212,6 +277,54 @@ export function ProfessionalsSection({
               {servicesError && <p className="text-xs font-medium text-danger">{servicesError}</p>}
             </div>
 
+            <div className="space-y-3">
+              <div>
+                <p className="text-sm font-medium text-ink">Horarios semanales</p>
+                <p className="mt-1 text-xs text-muted">Elegí los días y el intervalo de atención; podés agregar más de un intervalo por día.</p>
+              </div>
+              {scheduleLoading ? <Skeleton className="h-20 w-full rounded-2xl" /> : scheduleLoadError ? (
+                <Button type="button" variant="secondary" size="sm" onClick={() => editing && void loadSchedules(editing)}>Reintentar carga</Button>
+              ) : (
+                <>
+                  {fields.map((field, index) => (
+                    <div key={field.id} className="grid gap-3 rounded-2xl border border-line p-3 sm:grid-cols-4 sm:items-end">
+                      <Field label="Día" htmlFor={`professional-day-${field.id}`}>
+                        <Select id={`professional-day-${field.id}`} {...register(`schedules.${index}.dayOfWeek`)}>
+                          {weekDays.map((day) => <option key={day.value} value={day.value}>{day.label}</option>)}
+                        </Select>
+                      </Field>
+                      <Field label="Desde" htmlFor={`professional-start-${field.id}`} required error={errors.schedules?.[index]?.startTime?.message}>
+                        <Input id={`professional-start-${field.id}`} type="time" {...register(`schedules.${index}.startTime`, { required: 'Ingresá la hora de inicio.' })} />
+                      </Field>
+                      <Field label="Hasta" htmlFor={`professional-end-${field.id}`} required error={errors.schedules?.[index]?.endTime?.message}>
+                        <Input id={`professional-end-${field.id}`} type="time" {...register(`schedules.${index}.endTime`, { required: 'Ingresá la hora de fin.', validate: (value, values) => value > values.schedules[index].startTime || 'La hora de fin debe ser posterior a la de inicio.' })} />
+                      </Field>
+                      <Button type="button" variant="secondary" size="sm" onClick={() => remove(index)}>Quitar</Button>
+                    </div>
+                  ))}
+                  <fieldset className="space-y-3 rounded-2xl border border-line p-3">
+                    <legend className="px-1 text-sm font-medium text-ink">Agregar horario para varios días</legend>
+                    <div className="flex flex-wrap gap-2">
+                      {weekDays.map((day) => (
+                        <label key={day.value} className="flex items-center gap-1.5 rounded-full border border-line px-3 py-2 text-sm text-ink">
+                          <input type="checkbox" value={day.value} className="size-4 accent-brand" {...register('bulkDays')} />
+                          {day.label}
+                        </label>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Field label="Desde" htmlFor="bulk-start"><Input id="bulk-start" type="time" {...register('bulkStart')} /></Field>
+                      <Field label="Hasta" htmlFor="bulk-end"><Input id="bulk-end" type="time" {...register('bulkEnd')} /></Field>
+                    </div>
+                    {bulkError && <p role="alert" className="text-xs font-medium text-danger">{bulkError}</p>}
+                    <Button type="button" variant="secondary" size="sm" onClick={addSchedules}>
+                      <Icon name="plus" size={15} /> Agregar horario
+                    </Button>
+                  </fieldset>
+                </>
+              )}
+            </div>
+
             {editing && (
               <label className="flex items-center gap-2.5 text-sm text-ink">
                 <input type="checkbox" className="size-4 accent-brand" {...register('isActive')} />
@@ -223,7 +336,7 @@ export function ProfessionalsSection({
               <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>
                 Cancelar
               </Button>
-              <Button type="submit" loading={isSubmitting}>
+              <Button type="submit" loading={isSubmitting} disabled={scheduleLoading || scheduleLoadError}>
                 Guardar
               </Button>
             </div>
@@ -268,7 +381,7 @@ export function ProfessionalsSection({
                     </div>
                     <p className="mt-0.5 truncate text-xs text-muted">{branch?.name ?? 'Sucursal'}</p>
                   </div>
-                  <Button variant="secondary" size="sm" onClick={() => openEdit(professional)}>
+                  <Button variant="secondary" size="sm" onClick={() => openEdit(professional)} disabled={scheduleLoading || isSubmitting}>
                     Editar
                   </Button>
                 </div>

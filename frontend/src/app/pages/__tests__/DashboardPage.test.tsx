@@ -1,11 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { DashboardPage } from '../DashboardPage';
 import { appointmentFactory } from '../../../test/factories';
 
 const mocks = vi.hoisted(() => ({
   branches: [] as Array<{ id: string; name: string }>,
   agenda: [] as any[],
+  summary: null as any,
 }));
 
 vi.mock('@tanstack/react-router', () => ({
@@ -30,12 +32,20 @@ vi.mock('../../../features/appointments/use-agenda', () => ({
     error: null,
     reload: vi.fn(),
   }),
+  useAgendaSummary: () => ({
+    data: mocks.summary,
+    loading: false,
+    error: null,
+    reload: vi.fn(),
+  }),
 }));
 
 describe('DashboardPage', () => {
   beforeEach(() => {
+    localStorage.clear();
     mocks.branches = [{ id: 'branch-1', name: 'Casa Central' }];
     mocks.agenda = [appointmentFactory()];
+    mocks.summary = null;
   });
 
   it('shows the day summary and the appointment card', async () => {
@@ -52,5 +62,26 @@ describe('DashboardPage', () => {
     render(<DashboardPage />);
 
     expect(await screen.findByText('No hay turnos para este día')).toBeInTheDocument();
+  });
+
+  it('counts unique attended clients and sums only attended prices', async () => {
+    mocks.agenda = [
+      appointmentFactory({ id: 'a', status: 'attended', clientId: 'one', price: 1500 }),
+      appointmentFactory({ id: 'b', status: 'attended', clientId: 'one', price: 2000 }),
+      appointmentFactory({ id: 'c', status: 'cancelled', clientId: 'two', price: 9000 }),
+    ];
+    render(<DashboardPage />);
+    const summary = await screen.findByRole('region', { name: 'Resumen del día seleccionado' });
+    expect(within(summary).getByText('Clientes atendidos').parentElement).toHaveTextContent('1');
+    expect(within(summary).getByText('Servicios atendidos').parentElement).toHaveTextContent('3.500');
+  });
+
+  it('restores the last selected available branch', async () => {
+    mocks.branches = [{ id: 'branch-1', name: 'Casa Central' }, { id: 'branch-2', name: 'Casa anexo' }];
+    const view = render(<DashboardPage />);
+    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Sucursal' }), 'branch-2');
+    view.unmount();
+    render(<DashboardPage />);
+    expect(await screen.findByRole('combobox', { name: 'Sucursal' })).toHaveValue('branch-2');
   });
 });

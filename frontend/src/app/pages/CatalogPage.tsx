@@ -17,7 +17,7 @@ const tabs: Array<{ id: CatalogTab; label: string; icon: IconName }> = [
 ];
 
 export function CatalogPage() {
-  const [tab, setTab] = useState<CatalogTab>('services');
+  const [tab, setTab] = useState<CatalogTab>(() => window.location.hash === '#profesionales' ? 'professionals' : 'services');
   const branches = useAsyncData(listBranches, [], []);
   const services = useAsyncData(listServices, [], []);
   const professionals = useAsyncData(listProfessionals, [], []);

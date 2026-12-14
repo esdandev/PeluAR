@@ -237,8 +237,8 @@ export function TimeOffsSection({
                         ? `${formatLongDate(startDate)} · ${formatTime(timeOff.startAt)}–${formatTime(timeOff.endAt)}`
                         : `${formatLongDate(startDate)} ${formatTime(timeOff.startAt)} → ${formatLongDate(endDate)} ${formatTime(timeOff.endAt)}`}
                     </p>
-                    <Badge tone={professional ? 'brand' : 'warning'} size="sm">
-                      {professional ? professional.fullName : 'Todo el salón'}
+                    <Badge tone={timeOff.professionalId ? 'brand' : 'warning'} size="sm">
+                      {timeOff.professionalId ? professional?.fullName ?? 'Profesional' : 'Todo el salón'}
                     </Badge>
                   </div>
                   {timeOff.reason && <p className="mt-1 text-sm text-muted">{timeOff.reason}</p>}

@@ -15,3 +15,4 @@ export {
   saveLastBooking,
 } from './booking-storage';
 export type { CreatePublicBookingRequest, PublicCatalog } from './types';
+export { HolidayCalendar } from './components/HolidayCalendar';

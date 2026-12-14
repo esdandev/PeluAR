@@ -39,3 +39,17 @@ export interface CreateAppointmentRequest {
   clientName?: string;
   clientPhone?: string;
 }
+
+export interface MetricComparison {
+  current: number;
+  previous: number;
+  percentChange: number | null;
+}
+
+export interface AppointmentSummary {
+  revenue: MetricComparison;
+  total: MetricComparison;
+  confirmed: MetricComparison;
+  attendedClients: MetricComparison;
+  cancelled: MetricComparison;
+}
