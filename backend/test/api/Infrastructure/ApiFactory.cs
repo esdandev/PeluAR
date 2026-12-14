@@ -27,7 +27,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:TenantName", "PeluAR");
         builder.UseSetting("Seed:BranchName", "Casa Central");
         builder.UseSetting("Seed:AdminEmail", TestEmail);
-        builder.UseSetting("Seed:AdminPassword", TestPassword);
+        builder.UseSetting("Seed:AdminPassword", "");
         builder.UseSetting("WhatsApp:Enabled", "false");
 
         builder.ConfigureTestServices(services =>

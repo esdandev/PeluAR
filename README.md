@@ -13,8 +13,8 @@ El proyecto combina dos caras del mismo negocio:
 |------|------------|
 | Backend | C# / ASP.NET Core |
 | Frontend | React + Node.js |
-| Base de datos | PostgreSQL |
-| ORM | Entity Framework Core (Npgsql) |
+| Base de datos | SQLite |
+| ORM | Entity Framework Core (SQLite) |
 | Estilos | Tailwind CSS |
 | Routing | TanStack Router |
 | Formularios | React Hook Form |
@@ -59,7 +59,7 @@ PeluAR/
 ## Puesta en marcha
 
 ```bash
-# Backend (requiere PostgreSQL y secretos, ver backend/README.md)
+# Backend (requiere secretos, ver backend/README.md)
 dotnet run --project backend/api
 
 # Tests backend
@@ -83,4 +83,4 @@ npm run dev
 
 ## Estado
 
-Backend MVP implementado (API, EF Core/PostgreSQL, auth, agenda, reservas, cancelaciones/reprogramaciones, clientes y recordatorios). Configuración, migraciones y endpoints en [backend/README.md](backend/README.md). El frontend base está creado (React, TanStack Router y Tailwind CSS). Ver [docs/conventions.md](docs/conventions.md) para las convenciones de trabajo.
+Backend MVP implementado (API, EF Core/SQLite, auth, agenda, reservas, cancelaciones/reprogramaciones, clientes y recordatorios). Configuración, migraciones y endpoints en [backend/README.md](backend/README.md). El frontend base está creado (React, TanStack Router y Tailwind CSS). Ver [docs/conventions.md](docs/conventions.md) para las convenciones de trabajo.

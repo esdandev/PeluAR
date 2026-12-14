@@ -1,12 +1,11 @@
 # PeluAR — Backend
 
-API REST en ASP.NET Core 10 con Entity Framework Core y PostgreSQL. Implementa agenda, catálogo, reservas online, clientes, cancelaciones/reprogramaciones y recordatorios.
+API REST en ASP.NET Core 10 con Entity Framework Core y SQLite. Implementa agenda, catálogo, reservas online, clientes, cancelaciones/reprogramaciones y recordatorios.
 
 ## Requisitos
 
 - .NET SDK 10.
-- PostgreSQL 16 o superior.
-- `dotnet-ef` 10 (`dotnet tool install --global dotnet-ef`).
+- `dotnet-ef` 10 para administrar migraciones (`dotnet tool install --global dotnet-ef`).
 
 ## Estructura
 
@@ -39,7 +38,7 @@ Los secretos se cargan por user-secrets en Development o variables de entorno en
 
 ```bash
 dotnet user-secrets init --project backend/api
-dotnet user-secrets set "ConnectionStrings:Default" "Host=localhost;Database=peluar;Username=peluar;Password=CAMBIAR" --project backend/api
+dotnet user-secrets set "ConnectionStrings:Default" "Data Source=peluar.db" --project backend/api
 dotnet user-secrets set "Jwt:Key" "UNA_CLAVE_DE_AL_MENOS_32_BYTES" --project backend/api
 dotnet user-secrets set "Seed:AdminPassword" "CAMBIAR" --project backend/api
 ```
@@ -48,35 +47,24 @@ Equivalentes por entorno: `ConnectionStrings__Default`, `Jwt__Key`, `Seed__Admin
 
 ## Base de datos
 
-Crear la base y el usuario (ejemplo):
+La API usa `ConnectionStrings:Default` y, si no está configurada, `Data Source=peluar.db`. La ruta relativa se resuelve desde el directorio de trabajo del proceso. Al iniciarse, crea el archivo si hace falta y aplica las migraciones pendientes; si falla la migración, la API no inicia. El archivo de la base contiene datos de la aplicación y no debe commitearse.
 
-```sql
-CREATE DATABASE peluar;
-CREATE USER peluar WITH PASSWORD 'CAMBIAR';
-GRANT ALL PRIVILEGES ON DATABASE peluar TO peluar;
--- Conectado a la base peluar:
-GRANT ALL ON SCHEMA public TO peluar;
-```
-
-Aplicar migraciones:
+Para aplicar migraciones manualmente:
 
 ```bash
 # PowerShell
-$env:PELUAR_CONNECTION_STRING = "Host=localhost;Database=peluar;Username=peluar;Password=CAMBIAR"
+$env:PELUAR_CONNECTION_STRING = "Data Source=peluar.db"
 dotnet ef database update --project backend/data --startup-project backend/data
 ```
 
-El factory de diseño usa `PELUAR_CONNECTION_STRING` o, si no existe, `Host=localhost;Database=peluar` (sin credenciales). Los user-secrets de la API no se leen desde `dotnet ef` con `--startup-project backend/data`.
+El factory de diseño usa `PELUAR_CONNECTION_STRING` o, si no existe, `Data Source=peluar.db`. Los user-secrets de la API no se leen desde `dotnet ef` con `--startup-project backend/data`; usá una ruta absoluta para apuntar al mismo archivo que la API.
 
 Migraciones incluidas:
 
-- `InitialCreate`
-- `AddAdminUsers`
-- `AddAppointmentBufferMinutes`
-- `AddUniqueActiveAppointmentStart`
-- `AddAppointmentReminders`
+- `InitialSqlite` crea el esquema SQLite inicial.
+- `UniqueAdminEmail` establece la unicidad global del email de administrador.
 
-La API **no** aplica migraciones automáticamente. Al iniciar, si la base es alcanzable y `Seed:AdminPassword` está configurado, crea tenant/sucursal/admin iniciales de forma idempotente. Si la base no responde, registra un warning y arranca igual.
+Al iniciar, si `Seed:AdminPassword` está configurado, la API crea tenant/sucursal/admin iniciales de forma idempotente. Un fallo del seed se registra como warning.
 
 ## Ejecutar
 
@@ -143,9 +131,9 @@ No se exponen stack traces, hashes ni datos internos.
 dotnet test
 ```
 
-Cobertura actual: 171 tests (dominio, aplicación, datos y API) al 2026-12-06.
+Cobertura actual: 180 tests (dominio, aplicación, datos y API) al 2026-12-14.
 
-- Los tests de datos y de API usan SQLite en memoria/archivo. La migración y el SQL específico de PostgreSQL se verifican con `dotnet ef migrations script`, no se aplican contra un PostgreSQL real en este entorno.
+- Los tests de datos y de API usan SQLite en memoria/archivo. Las pruebas de persistencia y concurrencia con la configuración real de SQLite siguen pendientes de ampliación.
 - Los tests de API usan `WebApplicationFactory`, base SQLite temporal, login real, flujo disponibilidad → reserva → agenda → asistencia, reserva concurrente y aislamiento por tenant.
 - Verificar que no haya cambios de modelo pendientes:
 
@@ -156,7 +144,7 @@ dotnet ef migrations has-pending-model-changes --project backend/data --startup-
 ## Decisiones y limitaciones conocidas
 
 - La granularidad de inicio de turnos es de 15 minutos; la duración la define cada servicio y el buffer se suma aparte.
-- El filtrado por fecha de disponibilidad, agenda, no-show y recordatorios se hace en memoria para mantener compatibilidad con SQLite en tests. Conviene moverlo a filtros del proveedor cuando crezca el volumen.
+- El filtrado por fecha de disponibilidad, agenda, no-show y recordatorios se hace en memoria para mantener compatibilidad con SQLite. Conviene revisar filtros y paginación cuando crezca el volumen.
 - Las reprogramaciones conservan `AppointmentHistory` y reinician los recordatorios enviados.
 - No hay pagos online, seña, lista de espera ni walk-ins en el MVP.
 - El proyecto usa `Tenant`/`Branch`: un salón puede tener varias sucursales y todos los datos se aíslan por tenant.

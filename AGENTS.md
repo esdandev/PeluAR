@@ -13,7 +13,7 @@ Todo cambio debe considerar ambos flujos cuando corresponda.
 - Backend: C# / ASP.NET Core (API REST).
 - Frontend: React + Node.js.
 - Routing: TanStack Router (file-based).
-- Base de datos: PostgreSQL (EF Core con proveedor Npgsql).
+- Base de datos: SQLite (EF Core con proveedor SQLite).
 - ORM: Entity Framework Core. Prisma no es compatible con .NET: no usarlo.
 
 ## Estructura
@@ -76,6 +76,12 @@ Documento canónico: [docs/conventions.md](docs/conventions.md). Resumen operati
 - Fechas y horarios en UTC en la API; la conversión a hora local (America/Argentina/Buenos_Aires) es responsabilidad del frontend.
 - No agregar dependencias sin justificarlo.
 - Validar siempre en el borde: entradas de API y formularios.
+
+## Kanban
+
+- Tableros de Obsidian: `C:\Users\danie\Desktop\Second Brain\00 - Projects\00 - Kanban\02 - PeluAR` (backend y frontend).
+- Para cada cambio de código, corrección de errores o tarea de desarrollo, crear un ticket en el kanban si todavía no existe uno para ese trabajo; reutilizar el ticket existente para evitar duplicados.
+- Al comenzar el trabajo, mover el ticket a `In progress`. Al terminar la implementación y las verificaciones correspondientes, moverlo a `Done`.
 
 ## Tests
 

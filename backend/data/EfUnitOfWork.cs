@@ -1,7 +1,6 @@
 using System.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
-using Npgsql;
 using PeluAR.Application.Common;
 
 namespace PeluAR.Data;
@@ -33,10 +32,6 @@ internal sealed class EfUnitOfWorkTransaction(IDbContextTransaction transaction)
             throw new ConflictException("Concurrency conflict.", exception);
         }
         catch (DbUpdateException exception)
-        {
-            throw new ConflictException("Concurrency conflict.", exception);
-        }
-        catch (PostgresException exception) when (exception.SqlState == "40001")
         {
             throw new ConflictException("Concurrency conflict.", exception);
         }
