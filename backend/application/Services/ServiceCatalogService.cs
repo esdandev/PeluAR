@@ -41,6 +41,14 @@ public sealed class ServiceCatalogService(IRepository<Service> services, IReposi
         return Map(service);
     }
 
+    public async Task<ServiceResponse> UpdatePhotoAsync(Guid id, string? photoUrl, CancellationToken cancellationToken = default)
+    {
+        var service = await GetOwnedServiceAsync(id, cancellationToken);
+        service.SetPhotoUrl(photoUrl);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return Map(service);
+    }
+
     private async Task<Service> GetOwnedServiceAsync(Guid id, CancellationToken cancellationToken)
     {
         var service = await services.GetByIdAsync(id, cancellationToken);
@@ -55,6 +63,6 @@ public sealed class ServiceCatalogService(IRepository<Service> services, IReposi
 
     private static ServiceResponse Map(Service service)
     {
-        return new ServiceResponse(service.Id, service.BranchId, service.Name, service.DurationMinutes, service.BufferMinutes, service.Price, service.IsActive);
+        return new ServiceResponse(service.Id, service.BranchId, service.Name, service.DurationMinutes, service.BufferMinutes, service.Price, service.IsActive, service.PhotoUrl);
     }
 }

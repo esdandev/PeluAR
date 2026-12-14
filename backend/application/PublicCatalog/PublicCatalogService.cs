@@ -33,7 +33,7 @@ public sealed class PublicCatalogService(
         return new PublicCatalogResponse(
             branchList.OrderBy(x => x.Name).Select(x => new BranchResponse(x.Id, x.Name)).ToList(),
             serviceList.OrderBy(x => x.Name).Select(x => new ServiceResponse(
-                x.Id, x.BranchId, x.Name, x.DurationMinutes, x.BufferMinutes, x.Price, x.IsActive)).ToList(),
+                x.Id, x.BranchId, x.Name, x.DurationMinutes, x.BufferMinutes, x.Price, x.IsActive, x.PhotoUrl)).ToList(),
             professionalList.OrderBy(x => x.FullName).Select(x => new ProfessionalResponse(
                 x.Id, x.BranchId, x.FullName, x.IsActive, x.Services.Select(service => service.Id).OrderBy(id => id).ToList())).ToList());
     }

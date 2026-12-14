@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using PeluAR.Api.Contracts;
 using PeluAR.Application.Common;
+using PeluAR.Application.Availability;
 using PeluAR.Domain;
 
 namespace PeluAR.Api.Infrastructure;
@@ -34,6 +35,7 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
 
         var (status, code, title, detail) = exception switch
         {
+            HolidayProviderException => (503, "holiday_provider_unavailable", "Feriados no disponibles", "No se pudieron consultar los feriados. Intentá nuevamente."),
             DomainException => (409, ErrorCodes.BusinessRule, "Conflicto de negocio", "La operación no se pudo completar por una regla de negocio."),
             ConflictException => (409, ErrorCodes.Conflict, "Conflicto", "La operación entra en conflicto con el estado actual."),
             NotFoundException => (404, ErrorCodes.NotFound, "No encontrado", "El recurso solicitado no existe."),

@@ -1,3 +1,4 @@
+using System.Data;
 using PeluAR.Application.Common;
 using PeluAR.Domain;
 using PeluAR.Domain.Entities;
@@ -48,6 +49,22 @@ public sealed class ScheduleService(IRepository<Schedule> schedules, IRepository
         await schedules.AddAsync(schedule, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
         return Map(schedule);
+    }
+
+    public async Task<IReadOnlyList<ScheduleResponse>> ReplaceProfessionalAsync(Guid professionalId, ReplaceProfessionalSchedulesRequest request, CancellationToken cancellationToken = default)
+    {
+        var professional = await professionals.GetByIdAsync(professionalId, cancellationToken);
+        if (professional is null || !await IsTenantBranchAsync(professional.BranchId, cancellationToken))
+            throw new NotFoundException("Professional not found.");
+
+        var replacements = request.Schedules.Select(x => new Schedule(professional.BranchId, professionalId, Enum.Parse<DayOfWeek>(x.DayOfWeek.Trim(), true), x.StartTime!.Value, x.EndTime!.Value)).ToList();
+        await using var transaction = await unitOfWork.BeginTransactionAsync(IsolationLevel.Serializable, cancellationToken);
+        var existing = await schedules.ListTrackedAsync(x => x.ProfessionalId == professionalId && x.BranchId == professional.BranchId, cancellationToken);
+        foreach (var schedule in existing) schedules.Remove(schedule);
+        foreach (var schedule in replacements) await schedules.AddAsync(schedule, cancellationToken);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+        return replacements.OrderBy(x => x.DayOfWeek).ThenBy(x => x.StartTime).Select(Map).ToList();
     }
 
     public async Task DeleteAsync(Guid id, CancellationToken cancellationToken = default)

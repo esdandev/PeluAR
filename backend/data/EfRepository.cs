@@ -33,6 +33,11 @@ internal sealed class EfRepository<T>(PeluARDbContext context) : IRepository<T> 
         return await query.ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<T>> ListPageAsync<TKey>(Expression<Func<T, bool>> predicate, Expression<Func<T, TKey>> orderBy, Expression<Func<T, Guid>> thenBy, int offset, int limit, CancellationToken cancellationToken = default)
+    {
+        return await context.Set<T>().AsNoTracking().Where(predicate).OrderBy(orderBy).ThenBy(thenBy).Skip(offset).Take(limit).ToListAsync(cancellationToken);
+    }
+
     public async Task AddAsync(T entity, CancellationToken cancellationToken = default)
     {
         await context.Set<T>().AddAsync(entity, cancellationToken);

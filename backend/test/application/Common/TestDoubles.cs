@@ -33,6 +33,11 @@ internal sealed class InMemoryRepository<T>(Func<T, Guid>? idSelector = null) : 
         return Task.FromResult<IReadOnlyList<T>>(query.ToList());
     }
 
+    public Task<IReadOnlyList<T>> ListPageAsync<TKey>(Expression<Func<T, bool>> predicate, Expression<Func<T, TKey>> orderBy, Expression<Func<T, Guid>> thenBy, int offset, int limit, CancellationToken cancellationToken = default)
+    {
+        return Task.FromResult<IReadOnlyList<T>>(Items.Where(predicate.Compile()).OrderBy(orderBy.Compile()).ThenBy(thenBy.Compile()).Skip(offset).Take(limit).ToList());
+    }
+
     public Task AddAsync(T entity, CancellationToken cancellationToken = default)
     {
         Items.Add(entity);

@@ -1,10 +1,9 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
-using PeluAR.Data;
+using PeluAR.Application.Availability;
 
 namespace PeluAR.Api.Tests.Infrastructure;
 
@@ -19,7 +18,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Development");
-        builder.UseSetting("ConnectionStrings:Default", $"Data Source={_dbPath}");
+        builder.UseSetting("ConnectionStrings:Default", $"Data Source={_dbPath};Default Timeout=1");
         builder.UseSetting("Jwt:Issuer", "PeluAR");
         builder.UseSetting("Jwt:Audience", "PeluAR.Dashboard");
         builder.UseSetting("Jwt:Key", TestJwtKey);
@@ -29,16 +28,7 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
         builder.UseSetting("Seed:AdminEmail", TestEmail);
         builder.UseSetting("Seed:AdminPassword", "");
         builder.UseSetting("WhatsApp:Enabled", "false");
-
-        builder.ConfigureTestServices(services =>
-        {
-            services.RemoveAll<PeluARDbContext>();
-            services.AddScoped(_ => new PeluARDbContext(
-                new DbContextOptionsBuilder<PeluARDbContext>()
-                    .UseSqlite($"Data Source={_dbPath}")
-                    .UseSnakeCaseNamingConvention()
-                    .Options));
-        });
+        builder.ConfigureTestServices(services => { services.RemoveAll<IHolidayProvider>(); services.AddSingleton<IHolidayProvider, NoHolidays>(); });
     }
 
     protected override void Dispose(bool disposing)
@@ -49,4 +39,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>
             try { File.Delete(_dbPath); } catch { }
         }
     }
+}
+
+internal sealed class NoHolidays : IHolidayProvider
+{
+    public Task<IReadOnlyList<Holiday>> GetAsync(int year, CancellationToken cancellationToken = default) => Task.FromResult<IReadOnlyList<Holiday>>([]);
 }

@@ -14,6 +14,12 @@ public sealed class AppointmentsController(IAppointmentBookingService bookingSer
         return Ok(await queryService.ListAsync(query, cancellationToken));
     }
 
+    [HttpGet("summary")]
+    public async Task<ActionResult<AppointmentSummaryResponse>> Summary([FromQuery] Guid branchId, [FromQuery] DateOnly date, CancellationToken cancellationToken)
+    {
+        return Ok(await queryService.GetSummaryAsync(branchId, date, cancellationToken));
+    }
+
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<AppointmentResponse>> Get(Guid id, CancellationToken cancellationToken)
     {

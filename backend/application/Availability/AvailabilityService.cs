@@ -11,7 +11,8 @@ public sealed class AvailabilityService(
     IRepository<Schedule> schedules,
     IRepository<TimeOff> timeOffs,
     IRepository<Appointment> appointments,
-    TimeProvider timeProvider) : IAvailabilityService
+    TimeProvider timeProvider,
+    IHolidayProvider holidays) : IAvailabilityService
 {
     // shortcut: start times align to 15-minute steps; upgrade if arbitrary starts are required.
     private const int SlotStepMinutes = 15;
@@ -43,16 +44,16 @@ public sealed class AvailabilityService(
         var dayEnd = SalonTime.ToUtc(query.Date.AddDays(1), TimeOnly.MinValue);
         var now = timeProvider.GetUtcNow();
         if (dayEnd <= now) return Empty(query, duration, buffer);
+        var nationalHolidays = await holidays.GetAsync(query.Date.Year, cancellationToken);
+        if (nationalHolidays.Any(x => x.Date == query.Date && !string.Equals(x.Type.Trim(), "puente", StringComparison.OrdinalIgnoreCase))) return Empty(query, duration, buffer);
 
         var schedulesForDay = await schedules.ListAsync(
             x => x.BranchId == branch.Id
                 && x.DayOfWeek == query.Date.DayOfWeek
-                && (x.ProfessionalId == null || x.ProfessionalId == professional.Id),
+                && x.ProfessionalId == professional.Id,
             cancellationToken);
 
-        var branchIntervals = ToUtcIntervals(query.Date, schedulesForDay.Where(x => x.ProfessionalId is null));
-        var professionalIntervals = ToUtcIntervals(query.Date, schedulesForDay.Where(x => x.ProfessionalId == professional.Id));
-        var intervals = Intersect(branchIntervals, professionalIntervals);
+        var intervals = ToUtcIntervals(query.Date, schedulesForDay);
         if (intervals.Count == 0) return Empty(query, duration, buffer);
 
         var blocks = new List<TimeInterval>();
@@ -108,22 +109,6 @@ public sealed class AvailabilityService(
     private static List<TimeInterval> ToUtcIntervals(DateOnly date, IEnumerable<Schedule> source)
     {
         return source.Select(x => new TimeInterval(SalonTime.ToUtc(date, x.StartTime), SalonTime.ToUtc(date, x.EndTime))).ToList();
-    }
-
-    private static List<TimeInterval> Intersect(IReadOnlyList<TimeInterval> first, IReadOnlyList<TimeInterval> second)
-    {
-        var result = new List<TimeInterval>();
-        foreach (var left in first)
-        {
-            foreach (var right in second)
-            {
-                var start = left.Start > right.Start ? left.Start : right.Start;
-                var end = left.End < right.End ? left.End : right.End;
-                if (start < end) result.Add(new TimeInterval(start, end));
-            }
-        }
-
-        return result.OrderBy(x => x.Start).ToList();
     }
 
     private static List<TimeInterval> Subtract(IReadOnlyList<TimeInterval> intervals, IReadOnlyList<TimeInterval> blocks)

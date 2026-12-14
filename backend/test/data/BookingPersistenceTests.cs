@@ -46,7 +46,7 @@ public sealed class BookingPersistenceTests
             new EfRepository<Schedule>(context),
             new EfRepository<TimeOff>(context),
             new EfRepository<Appointment>(context),
-            timeProvider);
+            timeProvider, new NoHolidays());
         var booking = new AppointmentBookingService(
             new EfRepository<Branch>(context),
             new EfRepository<Service>(context),
@@ -153,7 +153,7 @@ public sealed class BookingPersistenceTests
             new EfRepository<Schedule>(context),
             new EfRepository<TimeOff>(context),
             new EfRepository<Appointment>(context),
-            timeProvider);
+            timeProvider, new NoHolidays());
         var lifecycle = new AppointmentLifecycleService(
             new EfRepository<Appointment>(context),
             new EfRepository<Client>(context),
