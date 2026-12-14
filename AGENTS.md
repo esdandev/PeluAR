@@ -42,6 +42,10 @@ docs/               Documentación
 
 Dependencias entre capas: `api` → `application` → `domain`; `data` implementa contratos de `domain`/`application`; `crosscutting` no depende de capas de negocio. El frontend consume la API, nunca accede a la base de datos.
 
+## Exploración del código
+
+- Antes de recorrer o leer archivos del proyecto, consultar siempre el grafo existente en [`graphify-out/`](graphify-out/) (por ejemplo [`graphify-out/GRAPH_REPORT.md`](graphify-out/GRAPH_REPORT.md) y [`graphify-out/graph.json`](graphify-out/graph.json)) para ubicar módulos, dependencias y símbolos relevantes sin leer todo el repositorio.
+
 ## Comandos
 
 ```bash
