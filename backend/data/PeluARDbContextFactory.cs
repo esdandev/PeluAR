@@ -8,10 +8,10 @@ public sealed class PeluARDbContextFactory : IDesignTimeDbContextFactory<PeluARD
     public PeluARDbContext CreateDbContext(string[] args)
     {
         var connectionString = Environment.GetEnvironmentVariable("PELUAR_CONNECTION_STRING")
-            ?? "Host=localhost;Database=peluar";
+            ?? "Data Source=peluar.db";
 
         var options = new DbContextOptionsBuilder<PeluARDbContext>()
-            .UseNpgsql(connectionString)
+            .UseSqlite(connectionString)
             .UseSnakeCaseNamingConvention()
             .Options;
 

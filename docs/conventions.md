@@ -5,8 +5,8 @@ Documento canónico de reglas del proyecto. Si una regla cambia, se actualiza ac
 ## Stack
 
 - Backend: C# / ASP.NET Core (API REST).
-- ORM: Entity Framework Core con proveedor Npgsql.
-- Base de datos: PostgreSQL.
+- ORM: Entity Framework Core con proveedor SQLite.
+- Base de datos: SQLite.
 - Frontend: React + TypeScript + Node.js.
 - Routing: TanStack Router con rutas file-based en `src/routes`.
 - Prisma queda descartado: no es compatible con .NET.
@@ -74,7 +74,7 @@ crosscutting es transversal
 
 ## Base de datos
 
-- PostgreSQL vía EF Core/Npgsql.
+- SQLite vía EF Core.
 - Nombres de tablas y columnas en `snake_case`.
 - Toda migración se versiona; no hay cambios manuales de esquema.
 - Prohibido commitear connection strings o credenciales: usar variables de entorno o user secrets.

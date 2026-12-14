@@ -27,7 +27,6 @@ public sealed class AvailabilityPersistenceTests
         professional.SetServices([service]);
         var schedules = new[]
         {
-            new Schedule(branch.Id, null, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(18, 0)),
             new Schedule(branch.Id, professional.Id, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(12, 0))
         };
 
@@ -43,7 +42,7 @@ public sealed class AvailabilityPersistenceTests
             new EfRepository<Schedule>(context),
             new EfRepository<TimeOff>(context),
             new EfRepository<Appointment>(context),
-            new FixedTimeProvider(new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero)));
+            new FixedTimeProvider(new DateTimeOffset(2026, 12, 10, 0, 0, 0, TimeSpan.Zero)), new NoHolidays());
 
         var response = await availability.GetAsync(new AvailabilityQuery(branch.Id, service.Id, professional.Id, new DateOnly(2026, 12, 14)));
 

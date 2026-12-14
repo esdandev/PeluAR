@@ -29,7 +29,8 @@ public sealed class ApiFixture : IAsyncLifetime
 
         using var scope = Factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<PeluARDbContext>();
-        await context.Database.EnsureCreatedAsync();
+        Assert.Empty(await context.Database.GetPendingMigrationsAsync());
+        Assert.NotEmpty(await context.Database.GetAppliedMigrationsAsync());
 
         var tenant = new Tenant("PeluAR");
         var branch = new Branch(tenant.Id, "Centro");

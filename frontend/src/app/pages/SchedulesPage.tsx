@@ -1,19 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
-import { Alert, Badge, Button, Card, Field, Icon, PageHeader, Select, cn } from '../../components/ui';
+import { Alert, Button, Card, Field, Icon, PageHeader, Select } from '../../components/ui';
 import { listBranches } from '../../features/branches';
 import { listProfessionals } from '../../features/professionals';
-import { listSchedules } from '../../features/schedules';
-import { SchedulesSection } from '../../features/schedules/components/SchedulesSection';
+import { HolidaysSection } from '../../features/holidays';
 import { TimeOffsSection } from '../../features/schedules/components/TimeOffsSection';
 import { listTimeOffs } from '../../features/time-offs';
 import { salonDateTimeInputToUtc, toSalonDateInput } from '../../lib/dates';
 import { useAsyncData } from '../../lib/use-async-data';
 
-type SchedulesTab = 'schedules' | 'timeoffs';
-
 export function SchedulesPage() {
-  const [tab, setTab] = useState<SchedulesTab>('schedules');
   const [branchId, setBranchId] = useState('');
   const [professionalId, setProfessionalId] = useState('');
 
@@ -35,12 +31,6 @@ export function SchedulesPage() {
     }
   }, [branchProfessionals, professionalId]);
 
-  const schedules = useAsyncData(
-    () => (branchId ? listSchedules({ branchId, professionalId: professionalId || undefined }) : Promise.resolve([])),
-    [branchId, professionalId],
-    [],
-  );
-
   const from = useMemo(() => salonDateTimeInputToUtc(`${toSalonDateInput()}T00:00`), []);
   const timeOffs = useAsyncData(
     () => (branchId ? listTimeOffs({ branchId, professionalId: professionalId || undefined, from }) : Promise.resolve([])),
@@ -50,7 +40,6 @@ export function SchedulesPage() {
 
   const branchName = branches.data.find((branch) => branch.id === branchId)?.name;
   const refresh = () => {
-    schedules.reload();
     timeOffs.reload();
   };
 
@@ -58,8 +47,8 @@ export function SchedulesPage() {
     <div className="mx-auto w-full max-w-4xl space-y-6">
       <PageHeader
         eyebrow="Salón"
-        title="Horarios"
-        description="Configurá la semana laboral, los bloqueos y los feriados."
+        title="Días no hábiles"
+        description="Administrá los bloqueos, las vacaciones y los feriados."
         actions={
           <Button variant="secondary" size="sm" onClick={refresh}>
             <Icon name="sparkles" size={15} />
@@ -67,6 +56,8 @@ export function SchedulesPage() {
           </Button>
         }
       />
+
+      <HolidaysSection />
 
       <Card className="p-4">
         <div className="grid gap-4 sm:grid-cols-2">
@@ -107,9 +98,15 @@ export function SchedulesPage() {
         </Alert>
       )}
 
-      {!branches.loading && branches.data.length === 0 ? (
+      {professionals.error && (
+        <Alert tone="error" title="No pudimos cargar los profesionales">
+          {professionals.error}
+        </Alert>
+      )}
+
+      {!branches.loading && !branches.error && branches.data.length === 0 ? (
         <Alert tone="warning" title="Primero creá una sucursal">
-          <p className="mb-3">Los horarios se configuran dentro de una sucursal.</p>
+          <p className="mb-3">Los bloqueos se configuran dentro de una sucursal.</p>
           <Link
             to="/catalog"
             className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-surface px-4 text-sm font-semibold text-ink"
@@ -120,70 +117,15 @@ export function SchedulesPage() {
         </Alert>
       ) : (
         <>
-          <Card className="p-2">
-            <div className="grid grid-cols-2 gap-1" role="tablist" aria-label="Horarios y bloqueos">
-              <button
-                type="button"
-                role="tab"
-                id="schedules-tab-schedules"
-                aria-selected={tab === 'schedules'}
-                aria-controls="schedules-panel-schedules"
-                onClick={() => setTab('schedules')}
-                className={cn(
-                  'flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors',
-                  tab === 'schedules' ? 'bg-brand text-white shadow-sm shadow-brand/20' : 'text-muted hover:bg-brand-soft/40 hover:text-ink',
-                )}
-              >
-                <Icon name="clock" size={17} />
-                Horarios
-                <Badge tone={tab === 'schedules' ? 'brand' : 'neutral'} size="sm" className={tab === 'schedules' ? 'bg-white/15 text-white' : ''}>
-                  {schedules.data.length}
-                </Badge>
-              </button>
-              <button
-                type="button"
-                role="tab"
-                id="schedules-tab-timeoffs"
-                aria-selected={tab === 'timeoffs'}
-                aria-controls="schedules-panel-timeoffs"
-                onClick={() => setTab('timeoffs')}
-                className={cn(
-                  'flex items-center justify-center gap-2 rounded-2xl px-3 py-2.5 text-sm font-semibold transition-colors',
-                  tab === 'timeoffs' ? 'bg-brand text-white shadow-sm shadow-brand/20' : 'text-muted hover:bg-brand-soft/40 hover:text-ink',
-                )}
-              >
-                <Icon name="calendar" size={17} />
-                Bloqueos
-                <Badge tone={tab === 'timeoffs' ? 'brand' : 'neutral'} size="sm" className={tab === 'timeoffs' ? 'bg-white/15 text-white' : ''}>
-                  {timeOffs.data.length}
-                </Badge>
-              </button>
-            </div>
-          </Card>
-
-          <div id={`schedules-panel-${tab}`} role="tabpanel" aria-labelledby={`schedules-tab-${tab}`}>
-            {tab === 'schedules' ? (
-              <SchedulesSection
-                branchId={branchId}
-                professionals={branchProfessionals}
-                schedules={schedules.data}
-                loading={schedules.loading}
-                error={schedules.error}
-                reload={schedules.reload}
-                filterProfessionalId={professionalId}
-              />
-            ) : (
-              <TimeOffsSection
-                branchId={branchId}
-                professionals={branchProfessionals}
-                timeOffs={timeOffs.data}
-                loading={timeOffs.loading}
-                error={timeOffs.error}
-                reload={timeOffs.reload}
-                filterProfessionalId={professionalId}
-              />
-            )}
-          </div>
+          <TimeOffsSection
+            branchId={branchId}
+            professionals={branchProfessionals}
+            timeOffs={timeOffs.data}
+            loading={timeOffs.loading}
+            error={timeOffs.error}
+            reload={timeOffs.reload}
+            filterProfessionalId={professionalId}
+          />
         </>
       )}
 

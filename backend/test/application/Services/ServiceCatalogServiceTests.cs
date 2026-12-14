@@ -89,6 +89,20 @@ public sealed class ServiceCatalogServiceTests
         Assert.Equal(1, _unitOfWork.SaveCount);
     }
 
+    [Fact]
+    public async Task UpdatePhotoAsync_SetsPhotoUrl()
+    {
+        var branch = new Branch(_tenantId, "Centro");
+        var existing = new Service(branch.Id, "Corte", 30, 5, 1500m);
+        _branches.Items.Add(branch);
+        _services.Items.Add(existing);
+
+        var response = await CreateService().UpdatePhotoAsync(existing.Id, $"/uploads/services/{existing.Id}.jpg");
+
+        Assert.Equal($"/uploads/services/{existing.Id}.jpg", response.PhotoUrl);
+        Assert.Equal(1, _unitOfWork.SaveCount);
+    }
+
     private ServiceCatalogService CreateService()
     {
         return new ServiceCatalogService(_services, _branches, _unitOfWork, new FakeCurrentTenant(_tenantId));

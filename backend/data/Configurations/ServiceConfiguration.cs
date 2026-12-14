@@ -11,6 +11,7 @@ public sealed class ServiceConfiguration : IEntityTypeConfiguration<Service>
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Name).HasMaxLength(120).IsRequired();
         builder.Property(x => x.Price).HasPrecision(12, 2);
+        builder.Property(x => x.PhotoUrl).HasMaxLength(500);
         builder.HasOne<Branch>().WithMany().HasForeignKey(x => x.BranchId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => x.BranchId);
     }

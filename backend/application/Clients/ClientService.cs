@@ -13,25 +13,23 @@ public sealed class ClientService(IRepository<Client> clients, IUnitOfWork unitO
 
         if (string.IsNullOrEmpty(term))
         {
-            result = await clients.ListAsync(x => x.TenantId == currentTenant.TenantId, cancellationToken);
+            result = await clients.ListPageAsync(x => x.TenantId == currentTenant.TenantId, x => x.FullName, x => x.Id, query.Offset, query.Limit, cancellationToken);
         }
         else
         {
             var digits = new string(term.Where(char.IsDigit).ToArray());
             var nameTerm = term.ToLowerInvariant();
             result = digits.Length > 0
-                ? await clients.ListAsync(
+                ? await clients.ListPageAsync(
                     x => x.TenantId == currentTenant.TenantId
                         && (x.FullName.ToLower().Contains(nameTerm) || x.Phone.Contains(digits)),
-                    cancellationToken)
-                : await clients.ListAsync(
+                    x => x.FullName, x => x.Id, query.Offset, query.Limit, cancellationToken)
+                : await clients.ListPageAsync(
                     x => x.TenantId == currentTenant.TenantId && x.FullName.ToLower().Contains(nameTerm),
-                    cancellationToken);
+                    x => x.FullName, x => x.Id, query.Offset, query.Limit, cancellationToken);
         }
 
         return result
-            .OrderBy(x => x.FullName)
-            .Take(100)
             .Select(x => new ClientSummary(x.Id, x.FullName, x.Phone))
             .ToList();
     }

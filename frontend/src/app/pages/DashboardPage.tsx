@@ -16,13 +16,15 @@ import {
   Skeleton,
   SkeletonList,
 } from '../../components/ui';
-import { statusMeta, useAgenda, useBranches, type Appointment } from '../../features/appointments';
+import { statusMeta, useAgenda, useAgendaSummary, useBranches, type Appointment, type MetricComparison } from '../../features/appointments';
+import { getStoredSession } from '../../features/auth';
 import { addDays, formatCurrency, formatLongDate, formatTime, toSalonDateInput } from '../../lib/dates';
 
 const summaryConfig = [
+  { key: 'revenue', label: 'Servicios atendidos', icon: 'check', tone: 'success' },
   { key: 'total', label: 'Turnos', icon: 'calendar', tone: 'brand' },
   { key: 'confirmed', label: 'Confirmados', icon: 'check', tone: 'success' },
-  { key: 'attended', label: 'Atendidos', icon: 'scissors', tone: 'warning' },
+  { key: 'attended', label: 'Clientes atendidos', icon: 'scissors', tone: 'warning' },
   { key: 'cancelled', label: 'Cancelados', icon: 'close', tone: 'danger' },
 ] as const;
 
@@ -33,20 +35,41 @@ export function DashboardPage() {
   const today = useMemo(() => toSalonDateInput(), []);
   const [date, setDate] = useState(today);
   const [branchId, setBranchId] = useState('');
+  const storageKey = `peluar:last-branch:${getStoredSession()?.tenantId ?? 'local'}`;
   const branches = useBranches();
   const agenda = useAgenda(branchId, date);
+  const summary = useAgendaSummary(branchId, date);
 
   useEffect(() => {
-    if (!branchId && branches.data.length > 0) setBranchId(branches.data[0].id);
-  }, [branches.data, branchId]);
+    if (branches.data.length === 0 || branches.loading) return;
+    if (branches.data.some((item) => item.id === branchId)) return;
+    let saved: string | null = null;
+    try { saved = localStorage.getItem(storageKey); } catch { /* Storage may be unavailable. */ }
+    setBranchId(branches.data.find((item) => item.id === saved)?.id ?? branches.data[0].id);
+  }, [branches.data, branches.loading, branchId, storageKey]);
 
   const branch = branches.data.find((item) => item.id === branchId);
   const tomorrow = addDays(today, 1);
-  const counts: Record<SummaryKey, number> = {
+  const attended = agenda.data.filter((item) => item.status === 'attended');
+  const counts: Record<SummaryKey, number | string> = {
     total: agenda.data.length,
     confirmed: agenda.data.filter((item) => item.status === 'confirmed').length,
-    attended: agenda.data.filter((item) => item.status === 'attended').length,
+    attended: new Set(attended.map((item) => item.clientId)).size,
     cancelled: agenda.data.filter((item) => item.status === 'cancelled').length,
+    revenue: formatCurrency(attended.reduce((total, item) => total + item.price, 0)),
+  };
+
+  const comparisons: Record<SummaryKey, MetricComparison | undefined> = {
+    revenue: summary.data?.revenue,
+    total: summary.data?.total,
+    confirmed: summary.data?.confirmed,
+    attended: summary.data?.attendedClients,
+    cancelled: summary.data?.cancelled,
+  };
+
+  const handleReload = () => {
+    agenda.reload();
+    summary.reload();
   };
 
   return (
@@ -57,7 +80,7 @@ export function DashboardPage() {
         description={branch ? `${branch.name} · ${formatLongDate(date)}` : 'Elegí una sucursal y fecha para ver los turnos.'}
         actions={
           <>
-            <Button variant="secondary" size="sm" onClick={agenda.reload} disabled={agenda.loading || !branchId}>
+            <Button variant="secondary" size="sm" onClick={handleReload} disabled={agenda.loading || !branchId}>
               <Icon name="sparkles" size={15} />
               Actualizar
             </Button>
@@ -77,7 +100,7 @@ export function DashboardPage() {
               {branches.loading ? (
                 <Skeleton className="h-11 w-full" />
               ) : branches.data.length > 1 ? (
-                <Select value={branchId} onChange={(event) => setBranchId(event.target.value)} aria-label="Sucursal">
+                <Select value={branchId} onChange={(event) => { const value = event.target.value; setBranchId(value); try { localStorage.setItem(storageKey, value); } catch { /* Storage may be unavailable. */ } }} aria-label="Sucursal">
                   {branches.data.map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name}
@@ -115,14 +138,15 @@ export function DashboardPage() {
         )}
       </Card>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Resumen del día">
+      <section className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5" aria-label="Resumen del día seleccionado">
         {summaryConfig.map((item) => (
           <SummaryCard
             key={item.key}
             label={item.label}
             icon={item.icon}
             tone={item.tone}
-            value={agenda.loading ? null : counts[item.key]}
+            value={!branchId || agenda.loading || agenda.error ? null : counts[item.key]}
+            comparison={!branchId || agenda.loading || agenda.error ? undefined : comparisons[item.key]}
           />
         ))}
       </section>
@@ -174,13 +198,37 @@ export function DashboardPage() {
   );
 }
 
-function SummaryCard({ label, icon, tone, value }: { label: string; icon: 'calendar' | 'check' | 'scissors' | 'close'; tone: SummaryTone; value: number | null }) {
+function formatComparison(comparison: MetricComparison | undefined): { text: string; toneClass: string } | null {
+  if (!comparison) return null;
+  if (comparison.percentChange === null) {
+    return comparison.current > 0 ? { text: 'Sin base ant.', toneClass: 'text-muted' } : null;
+  }
+  const rounded = Math.round(comparison.percentChange);
+  if (rounded > 0) return { text: `+${rounded}% vs mes ant.`, toneClass: 'text-success' };
+  if (rounded < 0) return { text: `${rounded}% vs mes ant.`, toneClass: 'text-danger' };
+  return { text: '0% vs mes ant.', toneClass: 'text-muted' };
+}
+
+function SummaryCard({
+  label,
+  icon,
+  tone,
+  value,
+  comparison,
+}: {
+  label: string;
+  icon: 'calendar' | 'check' | 'scissors' | 'close';
+  tone: SummaryTone;
+  value: number | string | null;
+  comparison?: MetricComparison;
+}) {
   const toneClasses: Record<SummaryTone, string> = {
     brand: 'bg-brand-soft/70 text-brand-dark',
     success: 'bg-success-soft text-success',
     warning: 'bg-warning-soft text-warning',
     danger: 'bg-danger-soft text-danger',
   };
+  const delta = formatComparison(comparison);
 
   return (
     <Card className="flex items-center gap-3 p-3.5 shadow-none">
@@ -189,7 +237,8 @@ function SummaryCard({ label, icon, tone, value }: { label: string; icon: 'calen
       </span>
       <div className="min-w-0">
         <CardLabel>{label}</CardLabel>
-        {value === null ? <Skeleton className="mt-1.5 h-6 w-8" /> : <p className="font-display text-2xl leading-none text-ink">{value}</p>}
+        {value === null ? <Skeleton className="mt-1.5 h-6 w-8" /> : <p className="break-words font-display text-xl leading-none text-ink">{value}</p>}
+        {delta && <p className={`mt-1 text-[11px] font-medium leading-tight ${delta.toneClass}`}>{delta.text}</p>}
       </div>
     </Card>
   );

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ChangeEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import {
   Alert,
@@ -14,7 +14,7 @@ import {
   Skeleton,
 } from '../../../components/ui';
 import type { Branch } from '../../branches';
-import { createService, updateService, type Service } from '../../services';
+import { createService, updateService, uploadServicePhoto, type Service } from '../../services';
 import { formatCurrency } from '../../../lib/dates';
 
 interface ServicesSectionProps {
@@ -39,6 +39,8 @@ export function ServicesSection({ branches, services, loading, error, reload }: 
   const [showForm, setShowForm] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [photoFile, setPhotoFile] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
   const {
     register,
@@ -60,6 +62,8 @@ export function ServicesSection({ branches, services, loading, error, reload }: 
     setEditing(null);
     setShowForm(true);
     setNotice(null);
+    setPhotoFile(null);
+    setPhotoPreview(null);
     reset({
       branchId: branches[0]?.id ?? '',
       name: '',
@@ -74,6 +78,8 @@ export function ServicesSection({ branches, services, loading, error, reload }: 
     setEditing(service);
     setShowForm(true);
     setNotice(null);
+    setPhotoFile(null);
+    setPhotoPreview(service.photoUrl);
     reset({
       branchId: service.branchId,
       name: service.name,
@@ -84,30 +90,42 @@ export function ServicesSection({ branches, services, loading, error, reload }: 
     });
   };
 
+  const handlePhotoChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    setPhotoFile(file);
+    if (file) {
+      setPhotoPreview(URL.createObjectURL(file));
+    }
+  };
+
   const onSubmit = handleSubmit(async (values) => {
     setActionError(null);
     setNotice(null);
     try {
-      if (editing) {
-        await updateService(editing.id, {
-          name: values.name.trim(),
-          durationMinutes: values.durationMinutes,
-          bufferMinutes: values.bufferMinutes,
-          price: values.price,
-          isActive: values.isActive,
-        });
-      } else {
-        await createService({
-          branchId: values.branchId,
-          name: values.name.trim(),
-          durationMinutes: values.durationMinutes,
-          bufferMinutes: values.bufferMinutes,
-          price: values.price,
-        });
+      const saved = editing
+        ? await updateService(editing.id, {
+            name: values.name.trim(),
+            durationMinutes: values.durationMinutes,
+            bufferMinutes: values.bufferMinutes,
+            price: values.price,
+            isActive: values.isActive,
+          })
+        : await createService({
+            branchId: values.branchId,
+            name: values.name.trim(),
+            durationMinutes: values.durationMinutes,
+            bufferMinutes: values.bufferMinutes,
+            price: values.price,
+          });
+
+      if (photoFile) {
+        await uploadServicePhoto(saved.id, photoFile);
       }
 
       setShowForm(false);
       setEditing(null);
+      setPhotoFile(null);
+      setPhotoPreview(null);
       setNotice(editing ? 'Servicio actualizado.' : 'Servicio creado.');
       reload();
     } catch (cause) {
@@ -209,6 +227,21 @@ export function ServicesSection({ branches, services, loading, error, reload }: 
                   })}
                 />
               </Field>
+
+              <Field label="Foto (opcional)" htmlFor="service-photo">
+                <div className="space-y-2">
+                  <input
+                    id="service-photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handlePhotoChange}
+                    className="block w-full text-xs text-muted file:mr-3 file:rounded-full file:border file:border-line file:bg-canvas file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-surface"
+                  />
+                  {photoPreview && (
+                    <img src={photoPreview} alt="Vista previa del servicio" className="h-24 w-40 rounded-xl border border-line object-cover" />
+                  )}
+                </div>
+              </Field>
             </div>
 
             {editing && (
@@ -253,9 +286,11 @@ export function ServicesSection({ branches, services, loading, error, reload }: 
             const branch = branches.find((item) => item.id === service.branchId);
             return (
               <div key={service.id} className="flex items-center gap-3 rounded-3xl border border-line bg-surface p-4">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft/60 text-brand-dark">
-                  <Icon name="scissors" size={17} />
-                </span>
+                <img
+                  src={service.photoUrl ?? '/images/service-placeholder.svg'}
+                  alt={service.name}
+                  className="size-12 shrink-0 rounded-2xl object-cover"
+                />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="truncate font-semibold text-ink">{service.name}</p>

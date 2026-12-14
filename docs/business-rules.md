@@ -60,14 +60,14 @@
 | BR-024 | Solo los profesionales habilitados para un servicio aparecen como opción al reservar. | MVP |
 | BR-025 | Un profesional inactivo no recibe turnos nuevos; sus turnos históricos se conservan. | MVP |
 | BR-026 | El horario recurrente se define por día de la semana; `TimeOff` y feriados lo anulan. | MVP |
-| BR-027 | Los feriados cierran cada sucursal por defecto, salvo configuración contraria. | MVP |
+| BR-027 | Los feriados nacionales cierran todas las sucursales para reservas; los días puente no se bloquean automáticamente. | MVP |
 | BR-042 | No hay grilla fija de 15/30/60 min: la duración la define el servicio y el buffer de limpieza (5–10 min) se cuenta después del turno al calcular disponibilidad. | MVP |
 
 ## Disponibilidad y reserva
 
 | ID | Regla | Etapa |
 |----|-------|-------|
-| BR-028 | Los horarios disponibles se calculan con: horario de la sucursal, horario del profesional, duración del servicio, buffer de limpieza, turnos activos y bloqueos. | MVP |
+| BR-028 | Los horarios disponibles se calculan con el horario del profesional, la duración del servicio, el buffer de limpieza, los turnos activos y los bloqueos. La apertura y el cierre de la sucursal se derivan de los horarios de sus profesionales. | MVP |
 | BR-029 | Solo se ofrecen horarios donde el turno entra completo antes del cierre. | MVP |
 | BR-030 | La reserva online y la carga manual en el dashboard aplican las mismas validaciones. | MVP |
 | BR-031 | No hay anticipación mínima ni máxima en el MVP: se ofrece cualquier horario futuro disponible, sujeto a BR-006. | MVP |

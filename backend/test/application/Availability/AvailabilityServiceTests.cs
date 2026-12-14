@@ -16,6 +16,28 @@ public sealed class AvailabilityServiceTests
     private readonly InMemoryRepository<Appointment> _appointments = new(x => x.Id);
     private readonly Guid _tenantId = Guid.NewGuid();
     private readonly DateOnly _date = new(2026, 12, 14);
+    private readonly TestHolidays _holidays = new();
+
+    [Theory]
+    [InlineData("inamovible")]
+    [InlineData("trasladable")]
+    [InlineData("nuevo-tipo")]
+    public async Task GetAsync_NationalHoliday_ReturnsNoTimes(string type)
+    {
+        var (branch, service, professional) = Seed();
+        _schedules.Items.Add(new Schedule(branch.Id, professional.Id, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(12, 0)));
+        _holidays.Items.Add(new Holiday(_date, "Feriado", type));
+        var response = await CreateService().GetAsync(new AvailabilityQuery(branch.Id, service.Id, professional.Id, _date));
+        Assert.Empty(response.StartTimes);
+    }
+
+    [Fact]
+    public async Task GetAsync_HolidayProviderFails_DoesNotOfferTimes()
+    {
+        var (branch, service, professional) = Seed();
+        _holidays.Fail = true;
+        await Assert.ThrowsAsync<HolidayProviderException>(() => CreateService().GetAsync(new AvailabilityQuery(branch.Id, service.Id, professional.Id, _date)));
+    }
 
     [Fact]
     public async Task GetAsync_WithoutSchedules_ReturnsEmpty()
@@ -28,10 +50,23 @@ public sealed class AvailabilityServiceTests
     }
 
     [Fact]
-    public async Task GetAsync_IntersectsSchedulesAndGeneratesSlots()
+    public async Task GetAsync_UsesProfessionalScheduleWithoutBranchSchedule()
     {
         var (branch, service, professional) = Seed();
-        _schedules.Items.Add(new Schedule(branch.Id, null, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(18, 0)));
+        _schedules.Items.Add(new Schedule(branch.Id, professional.Id, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(12, 0)));
+
+        var response = await CreateService().GetAsync(new AvailabilityQuery(branch.Id, service.Id, professional.Id, _date));
+
+        Assert.Equal(10, response.StartTimes.Count);
+        Assert.Equal(Utc(12, 0), response.StartTimes[0]);
+        Assert.Equal(Utc(14, 15), response.StartTimes[^1]);
+    }
+
+    [Fact]
+    public async Task GetAsync_BranchScheduleDoesNotLimitProfessionalSchedule()
+    {
+        var (branch, service, professional) = Seed();
+        _schedules.Items.Add(new Schedule(branch.Id, null, DayOfWeek.Monday, new TimeOnly(10, 0), new TimeOnly(11, 0)));
         _schedules.Items.Add(new Schedule(branch.Id, professional.Id, DayOfWeek.Monday, new TimeOnly(9, 0), new TimeOnly(12, 0)));
 
         var response = await CreateService().GetAsync(new AvailabilityQuery(branch.Id, service.Id, professional.Id, _date));
@@ -143,7 +178,7 @@ public sealed class AvailabilityServiceTests
             _schedules,
             _timeOffs,
             _appointments,
-            new FixedTimeProvider(clock));
+            new FixedTimeProvider(clock), _holidays);
     }
 
     private DateTimeOffset Utc(int hour, int minute)
@@ -157,5 +192,12 @@ public sealed class AvailabilityServiceTests
         {
             return now;
         }
+    }
+
+    private sealed class TestHolidays : IHolidayProvider
+    {
+        public List<Holiday> Items { get; } = [];
+        public bool Fail { get; set; }
+        public Task<IReadOnlyList<Holiday>> GetAsync(int year, CancellationToken cancellationToken = default) => Fail ? throw new HolidayProviderException(new Exception()) : Task.FromResult<IReadOnlyList<Holiday>>(Items);
     }
 }

@@ -29,15 +29,15 @@ public sealed class AppointmentQueryService(
 
         var result = await appointments.ListAsync(
             x => x.BranchId == branch.Id
-                && (query.ProfessionalId == null || x.ProfessionalId == query.ProfessionalId),
+                && (query.ProfessionalId == null || x.ProfessionalId == query.ProfessionalId)
+                && (status == null || x.Status == status),
             cancellationToken);
 
-        // shortcut: date/status filtering is in memory because SQLite cannot translate DateTimeOffset comparisons; move to provider-side filters when volume grows.
+        // SQLite cannot translate DateTimeOffset comparisons, so filter the date in memory.
         var dayStart = SalonTime.ToUtc(query.Date, TimeOnly.MinValue);
         var dayEnd = SalonTime.ToUtc(query.Date.AddDays(1), TimeOnly.MinValue);
         var forDay = result
             .Where(x => x.StartAt >= dayStart && x.StartAt < dayEnd)
-            .Where(x => status is null || x.Status == status)
             .OrderBy(x => x.StartAt)
             .ToList();
 
@@ -66,6 +66,51 @@ public sealed class AppointmentQueryService(
         var response = await MapManyAsync([appointment], cancellationToken);
         return response[0];
     }
+
+    public async Task<AppointmentSummaryResponse> GetSummaryAsync(Guid branchId, DateOnly date, CancellationToken cancellationToken = default)
+    {
+        var branch = await branches.GetByIdAsync(branchId, cancellationToken);
+        if (branch is null || branch.TenantId != currentTenant.TenantId)
+            throw new NotFoundException("Branch not found.");
+
+        var currentStartDate = new DateOnly(date.Year, date.Month, 1);
+        var currentStart = SalonTime.ToUtc(currentStartDate, TimeOnly.MinValue);
+        var currentEnd = SalonTime.ToUtc(date.AddDays(1), TimeOnly.MinValue);
+
+        var prevMonthFirst = currentStartDate.AddMonths(-1);
+        var prevEndDay = Math.Min(date.Day, DateTime.DaysInMonth(prevMonthFirst.Year, prevMonthFirst.Month));
+        var prevEndDate = new DateOnly(prevMonthFirst.Year, prevMonthFirst.Month, prevEndDay);
+        var prevStart = SalonTime.ToUtc(prevMonthFirst, TimeOnly.MinValue);
+        var prevEnd = SalonTime.ToUtc(prevEndDate.AddDays(1), TimeOnly.MinValue);
+
+        var all = await appointments.ListAsync(x => x.BranchId == branch.Id, cancellationToken);
+        var currentItems = all.Where(x => x.StartAt >= currentStart && x.StartAt < currentEnd).ToList();
+        var prevItems = all.Where(x => x.StartAt >= prevStart && x.StartAt < prevEnd).ToList();
+
+        var attendedServiceIds = currentItems.Concat(prevItems)
+            .Where(x => x.Status == AppointmentStatus.Attended)
+            .Select(x => x.ServiceId)
+            .Distinct()
+            .ToList();
+        var servicePrices = attendedServiceIds.Count == 0
+            ? new Dictionary<Guid, decimal>()
+            : (await services.ListAsync(x => attendedServiceIds.Contains(x.Id), cancellationToken)).ToDictionary(x => x.Id, x => x.Price);
+
+        return new AppointmentSummaryResponse(
+            date,
+            Compare(currentItems.Count, prevItems.Count),
+            Compare(currentItems.Count(x => x.Status == AppointmentStatus.Confirmed), prevItems.Count(x => x.Status == AppointmentStatus.Confirmed)),
+            Compare(
+                currentItems.Where(x => x.Status == AppointmentStatus.Attended).Select(x => x.ClientId).Distinct().Count(),
+                prevItems.Where(x => x.Status == AppointmentStatus.Attended).Select(x => x.ClientId).Distinct().Count()),
+            Compare(currentItems.Count(x => x.Status == AppointmentStatus.Cancelled), prevItems.Count(x => x.Status == AppointmentStatus.Cancelled)),
+            Compare(
+                currentItems.Where(x => x.Status == AppointmentStatus.Attended).Sum(x => servicePrices.GetValueOrDefault(x.ServiceId)),
+                prevItems.Where(x => x.Status == AppointmentStatus.Attended).Sum(x => servicePrices.GetValueOrDefault(x.ServiceId))));
+    }
+
+    private static MetricComparison Compare(decimal current, decimal previous) =>
+        new(current, previous, previous == 0 ? null : Math.Round((current - previous) / previous * 100m, 2));
 
     private async Task<IReadOnlyList<AppointmentResponse>> MapManyAsync(IReadOnlyList<Appointment> items, CancellationToken cancellationToken)
     {

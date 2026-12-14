@@ -15,12 +15,12 @@ public sealed class TimeOffService(IRepository<TimeOff> timeOffs, IRepository<Br
         var result = await timeOffs.ListAsync(
             x => branchIds.Contains(x.BranchId)
                 && (branchId == null || x.BranchId == branchId)
-                && (professionalId == null || x.ProfessionalId == professionalId)
-                && (fromUtc == null || x.EndAt > fromUtc)
-                && (toUtc == null || x.StartAt < toUtc),
+                && (professionalId == null || x.ProfessionalId == professionalId),
             cancellationToken);
 
-        return result.OrderBy(x => x.StartAt).Select(Map).ToList();
+        // SQLite cannot translate DateTimeOffset comparisons.
+        return result.Where(x => (fromUtc == null || x.EndAt > fromUtc) && (toUtc == null || x.StartAt < toUtc))
+            .OrderBy(x => x.StartAt).Select(Map).ToList();
     }
 
     public async Task<TimeOffResponse> GetAsync(Guid id, CancellationToken cancellationToken = default)

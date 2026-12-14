@@ -136,6 +136,11 @@ public sealed class ClientServiceTests
             return Task.FromResult(History);
         }
 
+        public Task<AppointmentSummaryResponse> GetSummaryAsync(Guid branchId, DateOnly date, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
+        }
+
         public Task<AppointmentResponse> GetAsync(Guid id, CancellationToken cancellationToken = default)
         {
             throw new NotSupportedException();

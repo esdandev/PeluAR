@@ -157,6 +157,44 @@ public sealed class AppointmentQueryServiceTests
         return appointment;
     }
 
+    [Fact]
+    public async Task GetSummaryAsync_AggregatesMetricsAndClampsPreviousMonth()
+    {
+        var graph = CreateGraph("Centro", "Ana", "11111111");
+        var date = new DateOnly(2026, 3, 31);
+
+        var marAttended = AddAppointment(graph, SalonTime.ToUtc(new DateOnly(2026, 3, 15), new TimeOnly(10, 0)));
+        marAttended.MarkAttended();
+        AddAppointment(graph, SalonTime.ToUtc(new DateOnly(2026, 3, 31), new TimeOnly(11, 0)));
+        AddAppointment(graph, SalonTime.ToUtc(new DateOnly(2026, 3, 20), new TimeOnly(12, 0)), cancelled: true);
+
+        var febAttended = AddAppointment(graph, SalonTime.ToUtc(new DateOnly(2026, 2, 28), new TimeOnly(10, 0)));
+        febAttended.MarkAttended();
+
+        var summary = await CreateService().GetSummaryAsync(graph.Branch.Id, date);
+
+        Assert.Equal(date, summary.Date);
+        Assert.Equal(new MetricComparison(3, 1, 200m), summary.Total);
+        Assert.Equal(new MetricComparison(1, 0, null), summary.Confirmed);
+        Assert.Equal(new MetricComparison(1, 1, 0m), summary.AttendedClients);
+        Assert.Equal(new MetricComparison(1, 0, null), summary.Cancelled);
+        Assert.Equal(new MetricComparison(1500m, 1500m, 0m), summary.AttendedRevenue);
+    }
+
+    [Fact]
+    public async Task GetSummaryAsync_ReturnsNullPercentChangeWhenPreviousIsZero()
+    {
+        var graph = CreateGraph("Centro", "Ana", "11111111");
+        var date = new DateOnly(2026, 5, 10);
+        AddAppointment(graph, SalonTime.ToUtc(new DateOnly(2026, 5, 5), new TimeOnly(10, 0)));
+
+        var summary = await CreateService().GetSummaryAsync(graph.Branch.Id, date);
+
+        Assert.Equal(1, summary.Total.Current);
+        Assert.Equal(0, summary.Total.Previous);
+        Assert.Null(summary.Total.PercentChange);
+    }
+
     private AppointmentQueryService CreateService()
     {
         return new AppointmentQueryService(

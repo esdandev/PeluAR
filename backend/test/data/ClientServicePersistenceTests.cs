@@ -40,6 +40,8 @@ public sealed class ClientServicePersistenceTests
 
         Assert.Equal(juan.Id, Assert.Single(byName).Id);
         Assert.Equal(juan.Id, Assert.Single(byPhone).Id);
+        var secondPage = await service.SearchAsync(new ClientListQuery(null, Offset: 1, Limit: 1));
+        Assert.Equal(juan.Id, Assert.Single(secondPage).Id);
 
         var updated = await service.UpdateAsync(juan.Id, new UpdateClientRequest("Juan Gomez", "11112222", "  Vip  "));
         context.ChangeTracker.Clear();
@@ -66,6 +68,11 @@ public sealed class ClientServicePersistenceTests
         public Task<IReadOnlyList<AppointmentResponse>> ListByClientAsync(Guid clientId, CancellationToken cancellationToken = default)
         {
             return Task.FromResult<IReadOnlyList<AppointmentResponse>>([]);
+        }
+
+        public Task<AppointmentSummaryResponse> GetSummaryAsync(Guid branchId, DateOnly date, CancellationToken cancellationToken = default)
+        {
+            throw new NotSupportedException();
         }
 
         public Task<AppointmentResponse> GetAsync(Guid id, CancellationToken cancellationToken = default)

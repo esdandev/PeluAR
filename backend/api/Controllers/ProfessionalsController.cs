@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Mvc;
 using PeluAR.Application.Professionals;
+using PeluAR.Application.Schedules;
 
 namespace PeluAR.Api.Controllers;
 
 [ApiController]
 [Route("api/professionals")]
-public sealed class ProfessionalsController(IProfessionalCatalogService professionalCatalog) : ControllerBase
+public sealed class ProfessionalsController(IProfessionalCatalogService professionalCatalog, IScheduleService schedules) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<IReadOnlyList<ProfessionalResponse>>> List(CancellationToken cancellationToken)
@@ -24,6 +25,12 @@ public sealed class ProfessionalsController(IProfessionalCatalogService professi
     {
         var response = await professionalCatalog.CreateAsync(request, cancellationToken);
         return CreatedAtAction(nameof(Get), new { id = response.Id }, response);
+    }
+
+    [HttpPut("{id:guid}/schedules")]
+    public async Task<ActionResult<IReadOnlyList<ScheduleResponse>>> ReplaceSchedules(Guid id, ReplaceProfessionalSchedulesRequest request, CancellationToken cancellationToken)
+    {
+        return Ok(await schedules.ReplaceProfessionalAsync(id, request, cancellationToken));
     }
 
     [HttpPut("{id:guid}")]

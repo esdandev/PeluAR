@@ -9,6 +9,7 @@ public sealed class Service
     public int BufferMinutes { get; private set; }
     public decimal Price { get; private set; }
     public bool IsActive { get; private set; } = true;
+    public string? PhotoUrl { get; private set; }
 
     public Service(Guid branchId, string name, int durationMinutes, int bufferMinutes, decimal price)
     {
@@ -20,6 +21,11 @@ public sealed class Service
     {
         SetDetails(name, durationMinutes, bufferMinutes, price);
         IsActive = isActive;
+    }
+
+    public void SetPhotoUrl(string? photoUrl)
+    {
+        PhotoUrl = string.IsNullOrWhiteSpace(photoUrl) ? null : photoUrl.Trim();
     }
 
     private void SetDetails(string name, int durationMinutes, int bufferMinutes, decimal price)

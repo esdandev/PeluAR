@@ -1,13 +1,16 @@
 using System.Text;
 using System.Text.Json;
 using System.Threading.RateLimiting;
+using System.Net;
 using FluentValidation;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.HttpLogging;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using PeluAR.Api.Contracts;
@@ -29,8 +32,20 @@ using PeluAR.Domain.Entities;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetConnectionString("Default")
-    ?? throw new InvalidOperationException("Connection string 'Default' is not configured.");
+var connectionString = builder.Configuration.GetConnectionString("Default") ?? "Data Source=peluar.db";
+var trustedProxies = builder.Configuration.GetSection("ReverseProxy:KnownProxies").Get<string[]>() ?? [];
+if (trustedProxies.Length > 0)
+{
+    builder.Services.Configure<ForwardedHeadersOptions>(options =>
+    {
+        options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+        options.ForwardLimit = 1;
+        options.KnownProxies.Clear();
+        options.KnownIPNetworks.Clear();
+        foreach (var proxy in trustedProxies)
+            options.KnownProxies.Add(IPAddress.Parse(proxy));
+    });
+}
 var jwtOptions = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()
     ?? throw new InvalidOperationException("Jwt configuration is missing.");
 jwtOptions.Validate();
@@ -130,6 +145,8 @@ builder.Services.AddScoped<IServiceCatalogService, ServiceCatalogService>();
 builder.Services.AddScoped<IProfessionalCatalogService, ProfessionalCatalogService>();
 builder.Services.AddScoped<IScheduleService, ScheduleService>();
 builder.Services.AddScoped<ITimeOffService, TimeOffService>();
+builder.Services.AddMemoryCache();
+builder.Services.AddHttpClient<IHolidayProvider, ArgentinaHolidayProvider>(client => { client.BaseAddress = new Uri("https://api.argentinadatos.com/"); client.Timeout = TimeSpan.FromSeconds(5); });
 builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IAppointmentBookingService, AppointmentBookingService>();
 builder.Services.AddScoped<IAppointmentQueryService, AppointmentQueryService>();
@@ -218,6 +235,15 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
+await using (var scope = app.Services.CreateAsyncScope())
+{
+    var dbContext = scope.ServiceProvider.GetRequiredService<PeluARDbContext>();
+    await dbContext.Database.MigrateAsync();
+}
+
+if (trustedProxies.Length > 0)
+    app.UseForwardedHeaders();
+
 app.UseHttpLogging();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseStatusCodePages(async statusCodeContext =>
@@ -252,6 +278,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseStaticFiles();
 
 app.UseCors("Frontend");
 
@@ -261,6 +288,20 @@ app.UseAuthentication();
 
 app.UseAuthorization();
 
+app.MapGet("/health/live", () => Results.Ok()).AllowAnonymous();
+app.MapGet("/health/ready", async (PeluARDbContext dbContext, ILogger<Program> logger, CancellationToken cancellationToken) =>
+{
+    try
+    {
+        await dbContext.AdminUsers.AnyAsync(cancellationToken);
+        return Results.Ok();
+    }
+    catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+    {
+        logger.LogError(exception, "Database readiness check failed.");
+        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+    }
+}).AllowAnonymous();
 app.MapControllers();
 
 app.Run();
