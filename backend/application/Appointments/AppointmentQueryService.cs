@@ -27,21 +27,15 @@ public sealed class AppointmentQueryService(
             status = parsed;
         }
 
-        var result = await appointments.ListAsync(
-            x => x.BranchId == branch.Id
-                && (query.ProfessionalId == null || x.ProfessionalId == query.ProfessionalId)
-                && (status == null || x.Status == status),
-            cancellationToken);
-
-        // SQLite cannot translate DateTimeOffset comparisons, so filter the date in memory.
         var dayStart = SalonTime.ToUtc(query.Date, TimeOnly.MinValue);
         var dayEnd = SalonTime.ToUtc(query.Date.AddDays(1), TimeOnly.MinValue);
-        var forDay = result
-            .Where(x => x.StartAt >= dayStart && x.StartAt < dayEnd)
-            .OrderBy(x => x.StartAt)
-            .ToList();
-
-        return await MapManyAsync(forDay, cancellationToken);
+        var result = await appointments.ListPageAsync(
+            x => x.BranchId == branch.Id
+                && (query.ProfessionalId == null || x.ProfessionalId == query.ProfessionalId)
+                && (status == null || x.Status == status)
+                && x.StartAt >= dayStart && x.StartAt < dayEnd,
+            x => x.StartAt, x => x.Id, query.Offset, query.Limit, cancellationToken);
+        return await MapManyAsync(result, cancellationToken);
     }
 
     public async Task<IReadOnlyList<AppointmentResponse>> ListByClientAsync(Guid clientId, CancellationToken cancellationToken = default)
@@ -50,8 +44,8 @@ public sealed class AppointmentQueryService(
         if (client is null || client.TenantId != currentTenant.TenantId)
             throw new NotFoundException("Client not found.");
 
-        var result = await appointments.ListAsync(x => x.ClientId == clientId, cancellationToken);
-        return await MapManyAsync(result.OrderByDescending(x => x.StartAt).ToList(), cancellationToken);
+        var result = await appointments.ListPageAsync(x => x.ClientId == clientId, x => x.StartAt, x => x.Id, 0, 100, cancellationToken, descending: true);
+        return await MapManyAsync(result, cancellationToken);
     }
 
     public async Task<AppointmentResponse> GetAsync(Guid id, CancellationToken cancellationToken = default)
@@ -83,9 +77,9 @@ public sealed class AppointmentQueryService(
         var prevStart = SalonTime.ToUtc(prevMonthFirst, TimeOnly.MinValue);
         var prevEnd = SalonTime.ToUtc(prevEndDate.AddDays(1), TimeOnly.MinValue);
 
-        var all = await appointments.ListAsync(x => x.BranchId == branch.Id, cancellationToken);
-        var currentItems = all.Where(x => x.StartAt >= currentStart && x.StartAt < currentEnd).ToList();
-        var prevItems = all.Where(x => x.StartAt >= prevStart && x.StartAt < prevEnd).ToList();
+        var all = await appointments.ListAsync(x => x.BranchId == branch.Id && x.StartAt >= prevStart && x.StartAt < currentEnd, cancellationToken);
+        var currentItems = all.Where(x => x.StartAt >= currentStart).ToList();
+        var prevItems = all.Where(x => x.StartAt < prevEnd).ToList();
 
         var attendedServiceIds = currentItems.Concat(prevItems)
             .Where(x => x.Status == AppointmentStatus.Attended)

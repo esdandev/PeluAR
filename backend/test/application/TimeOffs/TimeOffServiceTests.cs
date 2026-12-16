@@ -74,7 +74,7 @@ public sealed class TimeOffServiceTests
         _timeOffs.Items.Add(new TimeOff(otherBranch.Id, null, start, start.AddHours(2), "Ajeno"));
         var service = CreateService();
 
-        var result = await service.ListAsync(null, null, null, null);
+        var result = await service.ListAsync(new TimeOffListQuery(null, null, null, null));
 
         Assert.Single(result);
         Assert.Equal("Propio", result[0].Reason);

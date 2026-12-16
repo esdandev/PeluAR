@@ -33,7 +33,7 @@ public sealed class TimeOffPersistenceTests
         var service = new TimeOffService(new EfRepository<TimeOff>(context), new EfRepository<Branch>(context),
             new EfRepository<Professional>(context), new EfUnitOfWork(context), new FixedTenant(tenant.Id));
 
-        var result = await service.ListAsync(branch.Id, null, start, start.AddHours(2));
+        var result = await service.ListAsync(new TimeOffListQuery(branch.Id, null, start, start.AddHours(2)));
 
         Assert.Equal(included.Id, Assert.Single(result).Id);
     }

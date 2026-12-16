@@ -58,23 +58,21 @@ public sealed class AvailabilityService(
 
         var blocks = new List<TimeInterval>();
 
-        // shortcut: date filtering is in memory for time off and appointments because SQLite cannot translate DateTimeOffset comparisons; move to provider-side filters when volume grows.
         var timeOffForDay = await timeOffs.ListAsync(
             x => x.BranchId == branch.Id
-                && (x.ProfessionalId == null || x.ProfessionalId == professional.Id),
+                && (x.ProfessionalId == null || x.ProfessionalId == professional.Id)
+                && x.StartAt < dayEnd && x.EndAt > dayStart,
             cancellationToken);
-        blocks.AddRange(timeOffForDay
-            .Where(x => x.StartAt < dayEnd && x.EndAt > dayStart)
-            .Select(x => new TimeInterval(x.StartAt, x.EndAt)));
+        blocks.AddRange(timeOffForDay.Select(x => new TimeInterval(x.StartAt, x.EndAt)));
 
         var activeAppointments = await appointments.ListAsync(
             x => x.ProfessionalId == professional.Id
                 && x.Status != AppointmentStatus.Cancelled
-                && x.Status != AppointmentStatus.NoShow,
+                && x.Status != AppointmentStatus.NoShow
+                && x.StartAt < dayEnd && x.EndAt > dayStart,
             cancellationToken);
         blocks.AddRange(activeAppointments
             .Where(x => x.Id != excludeAppointmentId)
-            .Where(x => x.StartAt < dayEnd && x.EndAt > dayStart)
             .Select(x => new TimeInterval(x.StartAt, x.EndAt.AddMinutes(x.BufferMinutes))));
 
         var freeIntervals = Subtract(intervals, blocks);

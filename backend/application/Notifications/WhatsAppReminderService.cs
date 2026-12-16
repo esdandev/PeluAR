@@ -20,19 +20,17 @@ public sealed class WhatsAppReminderService(
         if (!options.Enabled) return 0;
 
         var now = timeProvider.GetUtcNow();
+        var windowEnd = now + OneDay;
         var candidates = await appointments.ListTrackedAsync(
-            x => x.Status == AppointmentStatus.Scheduled || x.Status == AppointmentStatus.Confirmed,
+            x => (x.Status == AppointmentStatus.Scheduled || x.Status == AppointmentStatus.Confirmed) && x.StartAt > now && x.StartAt <= windowEnd,
             cancellationToken);
 
-        // shortcut: window filtering is in memory for SQLite compatibility; move to provider-side filters when volume grows.
         var sent = 0;
         var changed = false;
 
         foreach (var appointment in candidates)
         {
             var untilStart = appointment.StartAt - now;
-            if (untilStart <= TimeSpan.Zero || untilStart > OneDay) continue;
-
             var client = await clients.GetByIdAsync(appointment.ClientId, cancellationToken);
             if (client is null) continue;
 
