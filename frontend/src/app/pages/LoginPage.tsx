@@ -35,8 +35,13 @@ export function LoginPage() {
     <div className="grid min-h-dvh bg-canvas lg:grid-cols-[1.1fr_0.9fr]">
       <section className="relative hidden overflow-hidden bg-ink px-10 py-12 text-white lg:flex lg:flex-col">
         <div className="relative z-10 flex items-center justify-between">
-          <span className="font-display text-2xl tracking-tight">
-            Pelu<span className="text-brand-soft">AR</span>
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-xl font-medium tracking-[0.06em] text-white">
+              JORGE ÁVALOS
+            </span>
+            <span className="mt-0.5 text-[9px] font-semibold uppercase tracking-[0.26em] text-accent">
+              Hair &amp; Beauty
+            </span>
           </span>
           <span className="rounded-full border border-white/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-white/60">
             Panel del salón
@@ -44,22 +49,22 @@ export function LoginPage() {
         </div>
 
         <div className="relative z-10 my-auto max-w-lg">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-brand-soft/80">Todo en un lugar</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">25 de Mayo 412 · San Miguel de Tucumán</p>
           <h1 className="mt-4 font-display text-5xl leading-[1.05] tracking-tight text-balance">
             La agenda del salón, sin vueltas.
           </h1>
-          <p className="mt-6 max-w-md text-base leading-relaxed text-white/60">
+          <p className="mt-6 max-w-md text-base leading-relaxed text-white/65">
             Turnos, clientes y equipo en una vista clara para que el día empiece ordenado.
           </p>
-          <div className="mt-10 flex items-center gap-3 text-sm text-white/50">
-            <span className="flex size-8 items-center justify-center rounded-full border border-white/15">
+          <div className="mt-10 flex items-center gap-3 text-sm text-white/55">
+            <span className="flex size-8 items-center justify-center rounded-full border border-white/15 text-accent">
               <Icon name="scissors" size={15} />
             </span>
-            Hecho para la vida real de una peluquería.
+            Salón Oficial L&apos;Oréal Professionnel · 40 años de trayectoria.
           </div>
         </div>
 
-        <p className="relative z-10 text-xs text-white/35">PeluAR · Gestión y reservas</p>
+        <p className="relative z-10 text-xs text-white/40">Gestión con PeluAR · Reservas online</p>
 
         <div className="pointer-events-none absolute -right-24 top-24 size-80 rounded-full border border-white/10" />
         <div className="pointer-events-none absolute -right-8 top-40 size-52 rounded-full bg-brand/25 blur-3xl" />
@@ -123,7 +128,7 @@ export function LoginPage() {
           </p>
         </div>
 
-        <p className="text-center text-[11px] text-muted/70">PeluAR · Gestión para peluquerías</p>
+        <p className="text-center text-[11px] text-muted/70">Jorge Ávalos · Gestión con PeluAR</p>
       </section>
     </div>
   );
