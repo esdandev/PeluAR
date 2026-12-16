@@ -80,8 +80,8 @@ namespace PeluAR.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("duration_minutes");
 
-                    b.Property<DateTimeOffset>("EndAt")
-                        .HasColumnType("TEXT")
+                    b.Property<long>("EndAt")
+                        .HasColumnType("INTEGER")
                         .HasColumnName("end_at");
 
                     b.Property<decimal>("Price")
@@ -93,20 +93,20 @@ namespace PeluAR.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("professional_id");
 
-                    b.Property<DateTimeOffset?>("Reminder24hSentAt")
-                        .HasColumnType("TEXT")
+                    b.Property<long?>("Reminder24hSentAt")
+                        .HasColumnType("INTEGER")
                         .HasColumnName("reminder24h_sent_at");
 
-                    b.Property<DateTimeOffset?>("Reminder5hSentAt")
-                        .HasColumnType("TEXT")
+                    b.Property<long?>("Reminder5hSentAt")
+                        .HasColumnType("INTEGER")
                         .HasColumnName("reminder5h_sent_at");
 
                     b.Property<Guid>("ServiceId")
                         .HasColumnType("TEXT")
                         .HasColumnName("service_id");
 
-                    b.Property<DateTimeOffset>("StartAt")
-                        .HasColumnType("TEXT")
+                    b.Property<long>("StartAt")
+                        .HasColumnType("INTEGER")
                         .HasColumnName("start_at");
 
                     b.Property<string>("Status")
@@ -145,20 +145,20 @@ namespace PeluAR.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("appointment_id");
 
-                    b.Property<DateTimeOffset>("ChangedAt")
-                        .HasColumnType("TEXT")
+                    b.Property<long>("ChangedAt")
+                        .HasColumnType("INTEGER")
                         .HasColumnName("changed_at");
 
-                    b.Property<DateTimeOffset>("PreviousEndAt")
-                        .HasColumnType("TEXT")
+                    b.Property<long>("PreviousEndAt")
+                        .HasColumnType("INTEGER")
                         .HasColumnName("previous_end_at");
 
                     b.Property<Guid>("PreviousProfessionalId")
                         .HasColumnType("TEXT")
                         .HasColumnName("previous_professional_id");
 
-                    b.Property<DateTimeOffset>("PreviousStartAt")
-                        .HasColumnType("TEXT")
+                    b.Property<long>("PreviousStartAt")
+                        .HasColumnType("INTEGER")
                         .HasColumnName("previous_start_at");
 
                     b.HasKey("Id")
@@ -386,8 +386,8 @@ namespace PeluAR.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("branch_id");
 
-                    b.Property<DateTimeOffset>("EndAt")
-                        .HasColumnType("TEXT")
+                    b.Property<long>("EndAt")
+                        .HasColumnType("INTEGER")
                         .HasColumnName("end_at");
 
                     b.Property<Guid?>("ProfessionalId")
@@ -399,8 +399,8 @@ namespace PeluAR.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("reason");
 
-                    b.Property<DateTimeOffset>("StartAt")
-                        .HasColumnType("TEXT")
+                    b.Property<long>("StartAt")
+                        .HasColumnType("INTEGER")
                         .HasColumnName("start_at");
 
                     b.HasKey("Id")

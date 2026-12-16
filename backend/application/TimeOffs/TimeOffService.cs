@@ -5,22 +5,20 @@ namespace PeluAR.Application.TimeOffs;
 
 public sealed class TimeOffService(IRepository<TimeOff> timeOffs, IRepository<Branch> branches, IRepository<Professional> professionals, IUnitOfWork unitOfWork, ICurrentTenant currentTenant) : ITimeOffService
 {
-    public async Task<IReadOnlyList<TimeOffResponse>> ListAsync(Guid? branchId, Guid? professionalId, DateTimeOffset? from, DateTimeOffset? to, CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<TimeOffResponse>> ListAsync(TimeOffListQuery query, CancellationToken cancellationToken = default)
     {
         var branchIds = await GetTenantBranchIdsAsync(cancellationToken);
         if (branchIds.Count == 0) return [];
 
-        var fromUtc = from?.ToUniversalTime();
-        var toUtc = to?.ToUniversalTime();
-        var result = await timeOffs.ListAsync(
+        var fromUtc = query.From?.ToUniversalTime();
+        var toUtc = query.To?.ToUniversalTime();
+        var result = await timeOffs.ListPageAsync(
             x => branchIds.Contains(x.BranchId)
-                && (branchId == null || x.BranchId == branchId)
-                && (professionalId == null || x.ProfessionalId == professionalId),
-            cancellationToken);
-
-        // SQLite cannot translate DateTimeOffset comparisons.
-        return result.Where(x => (fromUtc == null || x.EndAt > fromUtc) && (toUtc == null || x.StartAt < toUtc))
-            .OrderBy(x => x.StartAt).Select(Map).ToList();
+                && (query.BranchId == null || x.BranchId == query.BranchId)
+                && (query.ProfessionalId == null || x.ProfessionalId == query.ProfessionalId)
+                && (fromUtc == null || x.EndAt > fromUtc) && (toUtc == null || x.StartAt < toUtc),
+            x => x.StartAt, x => x.Id, query.Offset, query.Limit, cancellationToken);
+        return result.Select(Map).ToList();
     }
 
     public async Task<TimeOffResponse> GetAsync(Guid id, CancellationToken cancellationToken = default)

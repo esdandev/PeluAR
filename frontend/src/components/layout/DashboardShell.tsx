@@ -1,6 +1,7 @@
 import { Link, Outlet, useNavigate, useRouterState } from '@tanstack/react-router';
 import { formatLongDate, toSalonDateInput } from '../../lib/dates';
 import { useAuth } from '../../features/auth';
+import { BranchSelector } from '../../features/branches';
 import { Icon, Logo, cn, type IconName } from '../ui';
 
 type AppPath = '/dashboard' | '/clients' | '/catalog' | '/schedules' | '/settings';
@@ -42,7 +43,11 @@ export function DashboardShell() {
           </Link>
         </div>
 
-        <div className="mt-10 flex-1">
+        <div className="mt-6 px-2">
+          <BranchSelector />
+        </div>
+
+        <div className="mt-8 flex-1">
           <p className="px-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">Salón</p>
           <nav className="mt-3 space-y-1" aria-label="Navegación principal">
             {navItems.map((item) => (
@@ -72,7 +77,7 @@ export function DashboardShell() {
       </aside>
 
       <div className="flex min-h-dvh flex-1 flex-col">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-line/70 bg-canvas/85 px-4 backdrop-blur lg:hidden">
+        <header className="sticky top-0 z-20 flex min-h-16 flex-col items-stretch justify-center gap-2 border-b border-line/70 bg-canvas/95 px-4 py-2 backdrop-blur lg:hidden">
           <Link to="/" aria-label="PeluAR, ir al sitio público">
             <Logo />
           </Link>
@@ -86,6 +91,9 @@ export function DashboardShell() {
             >
               <Icon name="logout" size={16} />
             </button>
+          </div>
+          <div>
+            <BranchSelector />
           </div>
         </header>
 

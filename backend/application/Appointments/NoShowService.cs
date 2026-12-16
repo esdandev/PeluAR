@@ -12,14 +12,12 @@ public sealed class NoShowService(IRepository<Appointment> appointments, IUnitOf
     {
         var cutoff = timeProvider.GetUtcNow() - GracePeriod;
         var candidates = await appointments.ListTrackedAsync(
-            x => x.Status == AppointmentStatus.Scheduled || x.Status == AppointmentStatus.Confirmed,
+            x => (x.Status == AppointmentStatus.Scheduled || x.Status == AppointmentStatus.Confirmed) && x.StartAt <= cutoff,
             cancellationToken);
 
-        // shortcut: cutoff filtering is in memory for SQLite compatibility; move to provider-side filters when volume grows.
-        var expired = candidates.Where(x => x.StartAt <= cutoff).ToList();
-        foreach (var appointment in expired) appointment.MarkNoShow();
+        foreach (var appointment in candidates) appointment.MarkNoShow();
 
-        if (expired.Count > 0) await unitOfWork.SaveChangesAsync(cancellationToken);
-        return expired.Count;
+        if (candidates.Count > 0) await unitOfWork.SaveChangesAsync(cancellationToken);
+        return candidates.Count;
     }
 }

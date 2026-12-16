@@ -2,6 +2,7 @@ import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { DashboardShell } from '../components/layout';
 import { getStoredSession, useAuth } from '../features/auth';
+import { BranchSelectionProvider } from '../features/branches';
 
 export const Route = createFileRoute('/_app')({
   beforeLoad: () => {
@@ -19,5 +20,5 @@ function ProtectedLayout() {
   }, [session, navigate]);
 
   if (!session) return null;
-  return <DashboardShell />;
+  return <BranchSelectionProvider><DashboardShell /></BranchSelectionProvider>;
 }

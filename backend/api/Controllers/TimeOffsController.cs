@@ -8,14 +8,9 @@ namespace PeluAR.Api.Controllers;
 public sealed class TimeOffsController(ITimeOffService timeOffService) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<TimeOffResponse>>> List(
-        [FromQuery] Guid? branchId,
-        [FromQuery] Guid? professionalId,
-        [FromQuery] DateTimeOffset? from,
-        [FromQuery] DateTimeOffset? to,
-        CancellationToken cancellationToken)
+    public async Task<ActionResult<IReadOnlyList<TimeOffResponse>>> List([FromQuery] TimeOffListQuery query, CancellationToken cancellationToken)
     {
-        return Ok(await timeOffService.ListAsync(branchId, professionalId, from, to, cancellationToken));
+        return Ok(await timeOffService.ListAsync(query, cancellationToken));
     }
 
     [HttpGet("{id:guid}")]

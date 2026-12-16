@@ -1,10 +1,17 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using PeluAR.Domain.Entities;
 
 namespace PeluAR.Data;
 
 public sealed class PeluARDbContext(DbContextOptions<PeluARDbContext> options) : DbContext(options)
 {
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        configurationBuilder.Properties<DateTimeOffset>().HaveConversion<DateTimeOffsetUtcTicksConverter>();
+        base.ConfigureConventions(configurationBuilder);
+    }
+
     public DbSet<Tenant> Tenants => Set<Tenant>();
     public DbSet<Branch> Branches => Set<Branch>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
@@ -22,3 +29,5 @@ public sealed class PeluARDbContext(DbContextOptions<PeluARDbContext> options) :
         base.OnModelCreating(modelBuilder);
     }
 }
+
+public sealed class DateTimeOffsetUtcTicksConverter() : ValueConverter<DateTimeOffset, long>(value => value.UtcTicks, ticks => new DateTimeOffset(ticks, TimeSpan.Zero));
