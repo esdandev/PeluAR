@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Badge, Button, Card, Icon, PageHeader, cn, type IconName } from '../../components/ui';
-import { listBranches } from '../../features/branches';
+import { listBranches, useBranchSelection } from '../../features/branches';
 import { listProfessionals } from '../../features/professionals';
 import { listServices } from '../../features/services';
 import { BranchesSection } from '../../features/catalog/components/BranchesSection';
@@ -18,13 +18,17 @@ const tabs: Array<{ id: CatalogTab; label: string; icon: IconName }> = [
 
 export function CatalogPage() {
   const [tab, setTab] = useState<CatalogTab>(() => window.location.hash === '#profesionales' ? 'professionals' : 'services');
+  const { branchId, branches: selectedBranches } = useBranchSelection();
   const branches = useAsyncData(listBranches, [], []);
   const services = useAsyncData(listServices, [], []);
   const professionals = useAsyncData(listProfessionals, [], []);
+  const activeBranches = selectedBranches.filter((branch) => branch.id === branchId);
+  const activeServices = services.data.filter((service) => service.branchId === branchId);
+  const activeProfessionals = professionals.data.filter((professional) => professional.branchId === branchId);
 
   const counts: Record<CatalogTab, number> = {
-    services: services.data.length,
-    professionals: professionals.data.length,
+    services: activeServices.length,
+    professionals: activeProfessionals.length,
     branches: branches.data.length,
   };
 
@@ -82,8 +86,8 @@ export function CatalogPage() {
       >
         {tab === 'services' && (
           <ServicesSection
-            branches={branches.data}
-            services={services.data}
+            branches={activeBranches}
+            services={activeServices}
             loading={services.loading}
             error={services.error}
             reload={services.reload}
@@ -91,9 +95,9 @@ export function CatalogPage() {
         )}
         {tab === 'professionals' && (
           <ProfessionalsSection
-            branches={branches.data}
-            services={services.data}
-            professionals={professionals.data}
+            branches={activeBranches}
+            services={activeServices}
+            professionals={activeProfessionals}
             loading={professionals.loading}
             error={professionals.error}
             reload={professionals.reload}

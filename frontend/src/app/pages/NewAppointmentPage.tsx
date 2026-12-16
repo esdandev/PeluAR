@@ -14,7 +14,8 @@ import {
   Skeleton,
   cn,
 } from '../../components/ui';
-import { createAppointment, useBranches } from '../../features/appointments';
+import { createAppointment } from '../../features/appointments';
+import { useBranchSelection } from '../../features/branches';
 import { getAvailability } from '../../features/availability';
 import { searchClients, getClient, type ClientDetail, type ClientSummary } from '../../features/clients';
 import { listProfessionals } from '../../features/professionals';
@@ -39,7 +40,7 @@ interface NewAppointmentFormValues {
 export function NewAppointmentPage() {
   const navigate = useNavigate();
   const today = useMemo(() => toSalonDateInput(), []);
-  const branches = useBranches();
+  const { branchId: selectedBranchId, branch: selectedBranch, loading: branchesLoading } = useBranchSelection();
   const services = useAsyncData(listServices, [], []);
   const professionals = useAsyncData(listProfessionals, [], []);
 
@@ -79,8 +80,8 @@ export function NewAppointmentPage() {
   const [clientSearchError, setClientSearchError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!branchId && branches.data.length > 0) setValue('branchId', branches.data[0].id);
-  }, [branches.data, branchId, setValue]);
+    if (selectedBranchId && selectedBranchId !== branchId) setValue('branchId', selectedBranchId);
+  }, [selectedBranchId, branchId, setValue]);
 
   useEffect(() => {
     setValue('serviceId', '');
@@ -230,18 +231,14 @@ export function NewAppointmentPage() {
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Sucursal" htmlFor="new-branch" required error={errors.branchId?.message}>
-              {branches.loading ? (
+            <Field label="Sucursal" htmlFor="new-branch" error={errors.branchId?.message}>
+              <input id="new-branch" type="hidden" {...register('branchId', { required: 'Elegí una sucursal.' })} />
+              {branchesLoading ? (
                 <Skeleton className="h-11 w-full" />
               ) : (
-                <Select id="new-branch" invalid={Boolean(errors.branchId)} {...register('branchId', { required: 'Elegí una sucursal.' })}>
-                  <option value="">Elegí una sucursal</option>
-                  {branches.data.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </Select>
+                <div className="flex h-11 items-center rounded-2xl border border-line bg-canvas/70 px-4 text-sm text-ink">
+                  {selectedBranch?.name ?? 'Elegí una sucursal'}
+                </div>
               )}
             </Field>
 

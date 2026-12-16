@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from '@tanstack/react-router';
 import {
   Alert,
@@ -12,12 +12,11 @@ import {
   Icon,
   Input,
   PageHeader,
-  Select,
   Skeleton,
   SkeletonList,
 } from '../../components/ui';
-import { statusMeta, useAgenda, useAgendaSummary, useBranches, type Appointment, type MetricComparison } from '../../features/appointments';
-import { getStoredSession } from '../../features/auth';
+import { statusMeta, useAgenda, useAgendaSummary, type Appointment, type MetricComparison } from '../../features/appointments';
+import { useBranchSelection } from '../../features/branches';
 import { addDays, formatCurrency, formatLongDate, formatTime, toSalonDateInput } from '../../lib/dates';
 
 const summaryConfig = [
@@ -34,21 +33,9 @@ type SummaryTone = (typeof summaryConfig)[number]['tone'];
 export function DashboardPage() {
   const today = useMemo(() => toSalonDateInput(), []);
   const [date, setDate] = useState(today);
-  const [branchId, setBranchId] = useState('');
-  const storageKey = `peluar:last-branch:${getStoredSession()?.tenantId ?? 'local'}`;
-  const branches = useBranches();
+  const { branchId, branch, loading: branchesLoading, error: branchesError } = useBranchSelection();
   const agenda = useAgenda(branchId, date);
   const summary = useAgendaSummary(branchId, date);
-
-  useEffect(() => {
-    if (branches.data.length === 0 || branches.loading) return;
-    if (branches.data.some((item) => item.id === branchId)) return;
-    let saved: string | null = null;
-    try { saved = localStorage.getItem(storageKey); } catch { /* Storage may be unavailable. */ }
-    setBranchId(branches.data.find((item) => item.id === saved)?.id ?? branches.data[0].id);
-  }, [branches.data, branches.loading, branchId, storageKey]);
-
-  const branch = branches.data.find((item) => item.id === branchId);
   const tomorrow = addDays(today, 1);
   const attended = agenda.data.filter((item) => item.status === 'attended');
   const counts: Record<SummaryKey, number | string> = {
@@ -97,21 +84,9 @@ export function DashboardPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
               <p className="text-sm font-medium text-ink">Sucursal</p>
-              {branches.loading ? (
-                <Skeleton className="h-11 w-full" />
-              ) : branches.data.length > 1 ? (
-                <Select value={branchId} onChange={(event) => { const value = event.target.value; setBranchId(value); try { localStorage.setItem(storageKey, value); } catch { /* Storage may be unavailable. */ } }} aria-label="Sucursal">
-                  {branches.data.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name}
-                    </option>
-                  ))}
-                </Select>
-              ) : (
-                <div className="flex h-11 items-center rounded-2xl border border-line bg-canvas/70 px-4 text-sm text-ink">
-                  {branches.data[0]?.name ?? 'Sin sucursales'}
-                </div>
-              )}
+              <div className="flex h-11 items-center rounded-2xl border border-line bg-canvas/70 px-4 text-sm text-ink">
+                {branchesLoading ? 'Cargando sucursal…' : branch?.name ?? 'Sin sucursales'}
+              </div>
             </div>
 
             <Field label="Fecha" htmlFor="agenda-date">
@@ -129,10 +104,10 @@ export function DashboardPage() {
           </div>
         </div>
 
-        {branches.error && (
+        {branchesError && (
           <div className="mt-4">
-            <Alert tone="error" title="No pudimos cargar las sucursales" onDismiss={branches.reload}>
-              {branches.error}
+            <Alert tone="error" title="No pudimos cargar las sucursales">
+              {branchesError}
             </Alert>
           </div>
         )}

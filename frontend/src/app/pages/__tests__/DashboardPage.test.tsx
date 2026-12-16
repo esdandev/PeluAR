@@ -1,11 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { DashboardPage } from '../DashboardPage';
 import { appointmentFactory } from '../../../test/factories';
 
 const mocks = vi.hoisted(() => ({
   branches: [] as Array<{ id: string; name: string }>,
+  activeBranchId: 'branch-1',
   agenda: [] as any[],
   summary: null as any,
 }));
@@ -40,10 +40,22 @@ vi.mock('../../../features/appointments/use-agenda', () => ({
   }),
 }));
 
+vi.mock('../../../features/branches', () => ({
+  useBranchSelection: () => ({
+    branches: mocks.branches,
+    branchId: mocks.activeBranchId,
+    branch: mocks.branches.find((branch) => branch.id === mocks.activeBranchId),
+    loading: false,
+    error: null,
+    setBranchId: vi.fn(),
+  }),
+}));
+
 describe('DashboardPage', () => {
   beforeEach(() => {
     localStorage.clear();
     mocks.branches = [{ id: 'branch-1', name: 'Casa Central' }];
+    mocks.activeBranchId = 'branch-1';
     mocks.agenda = [appointmentFactory()];
     mocks.summary = null;
   });
@@ -76,12 +88,4 @@ describe('DashboardPage', () => {
     expect(within(summary).getByText('Servicios atendidos').parentElement).toHaveTextContent('3.500');
   });
 
-  it('restores the last selected available branch', async () => {
-    mocks.branches = [{ id: 'branch-1', name: 'Casa Central' }, { id: 'branch-2', name: 'Casa anexo' }];
-    const view = render(<DashboardPage />);
-    await userEvent.selectOptions(await screen.findByRole('combobox', { name: 'Sucursal' }), 'branch-2');
-    view.unmount();
-    render(<DashboardPage />);
-    expect(await screen.findByRole('combobox', { name: 'Sucursal' })).toHaveValue('branch-2');
-  });
 });
