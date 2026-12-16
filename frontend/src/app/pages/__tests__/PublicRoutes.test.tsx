@@ -20,8 +20,15 @@ function renderRoute(path: string) {
 }
 
 describe('public routes', () => {
-  it.each(['/', '/reservar'])('shows booking without an administrator link at %s', async (path) => {
-    renderRoute(path);
+  it('shows the Jorge Ávalos editorial landing at / without an administrator link', async () => {
+    renderRoute('/');
+    expect(await screen.findByRole('heading', { name: /alta peluquería/i })).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /reservar turno/i }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole('link', { name: /admin|ingresar/i })).not.toBeInTheDocument();
+  });
+
+  it('shows booking without an administrator link at /reservar', async () => {
+    renderRoute('/reservar');
     expect(await screen.findByRole('heading', { name: /un momento para vos/i })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /admin|ingresar/i })).not.toBeInTheDocument();
   });

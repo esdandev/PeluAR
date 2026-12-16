@@ -58,6 +58,8 @@ export function BookingPage() {
     watch,
     formState: { errors, isSubmitting },
   } = useForm<BookingFormValues>({
+    mode: 'onBlur',
+    reValidateMode: 'onChange',
     defaultValues: {
       branchId: '',
       serviceId: '',
@@ -193,11 +195,11 @@ export function BookingPage() {
   return (
     <PublicShell>
       <div className="mx-auto w-full max-w-3xl space-y-5 px-4 py-8 sm:px-6">
-        <section className="overflow-hidden rounded-3xl bg-brand px-6 py-8 text-white sm:px-9 sm:py-10">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/75">PeluAR · Reserva online</p>
-          <h1 className="mt-3 max-w-lg font-display text-4xl leading-tight sm:text-5xl">Un momento para vos.</h1>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
-            Elegí tu servicio y encontrá el horario que mejor te quede. Reservá en pocos pasos, sin cuenta.
+        <section className="overflow-hidden rounded-3xl border border-line bg-brand px-6 py-8 text-white shadow-[0_24px_60px_-34px_rgb(18_17_16_/_0.5)] sm:px-9 sm:py-10">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">Jorge Ávalos · Reserva online</p>
+          <h1 className="mt-3 max-w-lg font-display text-4xl font-normal leading-tight sm:text-5xl">Un momento para vos.</h1>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/80 sm:text-base">
+            Elegí tu servicio y encontrá el horario disponible en 25 de Mayo 412. Reservá en tres pasos, sin cuenta.
           </p>
         </section>
 
@@ -226,15 +228,20 @@ export function BookingPage() {
           />
         ) : (
           <form className="space-y-5 pb-32" onSubmit={(event) => { if (step < 2) { event.preventDefault(); void nextStep(); } else void onSubmit(event); }} noValidate>
-            <div aria-label={`Paso ${step + 1} de 3`}>
-              <div className="mb-2 flex justify-between text-xs font-semibold text-muted">
-                <h2 ref={stepHeadingRef} tabIndex={-1} className="scroll-mt-20 outline-none">{['Servicio', 'Fecha y horario', 'Tus datos'][step]}</h2>
+            <nav aria-label={`Progreso de reserva: Paso ${step + 1} de 3`}>
+              <div className="mb-2 flex items-baseline justify-between text-xs font-semibold text-muted">
+                <h2 ref={stepHeadingRef} tabIndex={-1} className="scroll-mt-20 font-display text-xl font-medium text-ink outline-none">{['Servicio', 'Fecha y horario', 'Tus datos'][step]}</h2>
                 <span>Paso {step + 1} de 3</span>
               </div>
-              <div className="flex gap-2" aria-hidden="true">
-                {[0, 1, 2].map((index) => <span key={index} className={cn('h-1.5 flex-1 rounded-full', index <= step ? 'bg-brand' : 'bg-line')} />)}
-              </div>
-            </div>
+              <ol className="flex gap-2">
+                {['Servicio', 'Fecha y horario', 'Tus datos'].map((label, index) => (
+                  <li key={label} aria-current={index === step ? 'step' : undefined} className="flex-1">
+                    <span className="sr-only">{label}</span>
+                    <span aria-hidden="true" className={cn('block h-1.5 w-full rounded-full transition-colors', index <= step ? 'bg-accent' : 'bg-line')} />
+                  </li>
+                ))}
+              </ol>
+            </nav>
             {errors.root?.message && (
               <div ref={errorRef} tabIndex={-1} className="scroll-mt-20 outline-none">
                 <Alert tone="error" title="No pudimos confirmar el turno">
@@ -254,22 +261,24 @@ export function BookingPage() {
                 <p className="mt-1 text-sm text-muted">Elegí qué te vas a hacer.</p>
               </div>
 
-              <div className="space-y-2">
-                <p className="text-sm font-medium text-ink">Sucursal</p>
-                {errors.branchId?.message && <p className="text-xs font-medium text-danger">{errors.branchId.message}</p>}
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {branches.map((branch) => (
-                    <ChoiceCard
-                      key={branch.id}
-                      selected={branchId === branch.id}
-                      onClick={() => setValue('branchId', branch.id)}
-                      icon="briefcase"
-                      title={branch.name}
-                      subtitle="Sucursal"
-                    />
-                  ))}
+              {branches.length > 1 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-ink">Sucursal</p>
+                  {errors.branchId?.message && <p className="text-xs font-medium text-danger">{errors.branchId.message}</p>}
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {branches.map((branch) => (
+                      <ChoiceCard
+                        key={branch.id}
+                        selected={branchId === branch.id}
+                        onClick={() => setValue('branchId', branch.id)}
+                        icon="briefcase"
+                        title={branch.name}
+                        subtitle="Sucursal"
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
+              )}
 
               <div className="space-y-2">
                 <p className="text-sm font-medium text-ink">Servicio</p>
@@ -288,7 +297,7 @@ export function BookingPage() {
                           aria-pressed={selected}
                           className={cn(
                             'flex flex-col overflow-hidden rounded-2xl border p-2.5 text-left transition-all',
-                            selected ? 'border-brand bg-brand-soft/65 shadow-sm' : 'border-line bg-surface hover:border-brand/50',
+                            selected ? 'border-accent bg-brand-soft/80 shadow-sm' : 'border-line bg-surface hover:border-accent/60',
                           )}
                         >
                           <img
@@ -300,7 +309,7 @@ export function BookingPage() {
                             <p className="truncate font-semibold text-ink">{service.name}</p>
                             <div className="mt-1 flex items-center justify-between gap-2 text-xs">
                               <span className="text-muted">{service.durationMinutes} min</span>
-                              <span className="font-semibold text-brand-dark">{formatCurrency(service.price)}</span>
+                              <span className="font-semibold text-ink">{formatCurrency(service.price)}</span>
                             </div>
                           </div>
                         </button>
@@ -383,10 +392,10 @@ export function BookingPage() {
                         aria-pressed={startAt === slot}
                         onClick={() => setValue('startAt', slot, { shouldValidate: true })}
                         className={cn(
-                          'h-10 rounded-full border text-sm font-semibold transition-colors',
+                          'min-h-12 rounded-full border text-sm font-semibold transition-colors',
                           startAt === slot
                             ? 'border-brand bg-brand text-white'
-                            : 'border-line bg-surface text-ink hover:border-brand/40 hover:bg-brand-soft/40',
+                            : 'border-line bg-surface text-ink hover:border-accent/60 hover:bg-brand-soft/50',
                         )}
                       >
                         {formatTime(slot)}
@@ -410,6 +419,8 @@ export function BookingPage() {
                     id="booking-name"
                     placeholder="Nombre y apellido"
                     autoComplete="name"
+                    enterKeyHint="next"
+                    className="min-h-12"
                     invalid={Boolean(errors.clientName)}
                     {...register('clientName', {
                       required: 'Ingresá tu nombre.',
@@ -422,8 +433,11 @@ export function BookingPage() {
                   <Input
                     id="booking-phone"
                     type="tel"
-                    placeholder="11 5555 1234"
+                    inputMode="tel"
+                    enterKeyHint="done"
+                    placeholder="381 555 1234"
                     autoComplete="tel"
+                    className="min-h-12"
                     invalid={Boolean(errors.clientPhone)}
                     {...register('clientPhone', {
                       required: 'Ingresá tu teléfono.',
@@ -445,10 +459,10 @@ export function BookingPage() {
               </div>
             )}
 
-            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-16px_rgb(35_28_24_/_0.3)]">
+            <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur shadow-[0_-8px_24px_-16px_rgb(18_17_16_/_0.25)]">
               <div className="mx-auto flex w-full max-w-3xl gap-3">
-                {step > 0 && <Button type="button" variant="secondary" onClick={() => setStep((current) => current - 1)}>Atrás</Button>}
-                <Button type="submit" fullWidth loading={isSubmitting}>
+                {step > 0 && <Button type="button" variant="secondary" className="min-h-12" onClick={() => setStep((current) => current - 1)}>Atrás</Button>}
+                <Button type="submit" fullWidth className="min-h-12" loading={isSubmitting}>
                   {step === 2 ? 'Confirmar turno' : 'Continuar'}
                   <Icon name="arrow-right" size={16} />
                 </Button>
@@ -479,10 +493,10 @@ function ChoiceCard({ selected, onClick, icon, title, subtitle }: ChoiceCardProp
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        'flex items-center gap-3 rounded-2xl border p-3.5 text-left transition-colors',
+        'flex min-h-12 items-center gap-3 rounded-2xl border p-3.5 text-left transition-colors',
         selected
-          ? 'border-brand bg-brand-soft/45 shadow-sm shadow-brand/10'
-          : 'border-line bg-surface hover:border-brand/40 hover:bg-brand-soft/20',
+          ? 'border-accent bg-brand-soft/70 shadow-sm shadow-ink/5'
+          : 'border-line bg-surface hover:border-accent/50 hover:bg-brand-soft/30',
       )}
     >
       <span className={cn('flex size-9 shrink-0 items-center justify-center rounded-xl', selected ? 'bg-brand text-white' : 'bg-canvas text-brand')}>
