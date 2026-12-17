@@ -36,7 +36,7 @@ describe('public routes', () => {
   it('opens the administrator login directly', async () => {
     renderRoute('/login');
     expect(await screen.findByLabelText(/email/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/contraseña/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^Contraseña\s*Obligatorio$/i)).toBeInTheDocument();
   });
 
   it('redirects unauthenticated dashboard visitors to login', async () => {
