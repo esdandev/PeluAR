@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from '@tanstack/react-router';
 import { useAuth, type LoginRequest } from '../../features/auth';
@@ -7,6 +7,7 @@ import { Alert, Button, Field, Icon, Input, Logo } from '../../components/ui';
 export function LoginPage() {
   const { login, session } = useAuth();
   const navigate = useNavigate();
+  const [showPassword, setShowPassword] = useState(false);
   const {
     register,
     handleSubmit,
@@ -107,14 +108,27 @@ export function LoginPage() {
             </Field>
 
             <Field label="Contraseña" htmlFor="password" error={errors.password?.message} required>
-              <Input
-                id="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Tu contraseña"
-                invalid={Boolean(errors.password)}
-                {...register('password', { required: 'Ingresá tu contraseña.' })}
-              />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder="Tu contraseña"
+                  invalid={Boolean(errors.password)}
+                  className="pr-12"
+                  {...register('password', { required: 'Ingresá tu contraseña.' })}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                  aria-pressed={showPassword}
+                  aria-controls="password"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  className="absolute inset-y-0 right-1 flex w-10 items-center justify-center rounded-full text-muted transition-colors hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                >
+                  <Icon name={showPassword ? 'eye-off' : 'eye'} size={18} />
+                </button>
+              </div>
             </Field>
 
             <Button type="submit" size="md" fullWidth loading={isSubmitting}>
